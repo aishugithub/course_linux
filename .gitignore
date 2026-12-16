@@ -1,0 +1,8 @@
+node_modules/
+dist/
+engine/classes/
+.claude/
+
+# Private working notes — kept on this machine only (the repo is public)
+HANDOFF.md
+docs/CheerpJ_licence_request_email.md

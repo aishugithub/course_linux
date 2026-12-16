@@ -1,0 +1,31 @@
+Script started on 2026-12-16 12:09:56+05:30 [TERM="xterm-256color" TTY="/dev/pts/2" COLUMNS="100" LINES="30"]
+[?2004h]0;priya_s@cloudshell: ~[01;32mpriya_s@cloudshell[00m:[01;34m~[00m[01;33m[00m$ echo "Hello, Lni[K[Kinux!"
+[?2004lHello, Linux!
+[?2004h]0;priya_s@cloudshell: ~[01;32mpriya_s@cloudshell[00m:[01;34m~[00m[01;33m[00m$ whoami 
+[?2004lpriya_s
+[?2004h]0;priya_s@cloudshell: ~[01;32mpriya_s@cloudshell[00m:[01;34m~[00m[01;33m[00m$ PWD
+[?2004lPWD: command not found
+[?2004h]0;priya_s@cloudshell: ~[01;32mpriya_s@cloudshell[00m:[01;34m~[00m[01;33m[00m$ pwd
+[?2004l/home/priya_s
+[?2004h]0;priya_s@cloudshell: ~[01;32mpriya_s@cloudshell[00m:[01;34m~[00m[01;33m[00m$ unmae[K[K[Kame
+[?2004lLinux
+[?2004h]0;priya_s@cloudshell: ~[01;32mpriya_s@cloudshell[00m:[01;34m~[00m[01;33m[00m$ echo $SHEL
+[?2004l
+[?2004h]0;priya_s@cloudshell: ~[01;32mpriya_s@cloudshell[00m:[01;34m~[00m[01;33m[00m$ echo $SHELL
+[?2004l/bin/bash
+[?2004h]0;priya_s@cloudshell: ~[01;32mpriya_s@cloudshell[00m:[01;34m~[00m[01;33m[00m$ ls
+[?2004l[0m[01;34mrecords[0m
+[?2004h]0;priya_s@cloudshell: ~[01;32mpriya_s@cloudshell[00m:[01;34m~[00m[01;33m[00m$ ls -a
+[?2004l[0m[01;34m.[0m  [01;34m..[0m  .bash_logout  .bashrc  .profile  [01;34mrecords[0m
+[?2004h]0;priya_s@cloudshell: ~[01;32mpriya_s@cloudshell[00m:[01;34m~[00m[01;33m[00m$ echo Welcome to the Linux lab
+[?2004lWelcome to the Linux lab
+[?2004h]0;priya_s@cloudshell: ~[01;32mpriya_s@cloudshell[00m:[01;34m~[00m[01;33m[00m$ expr 72+8
+[?2004l72+8
+[?2004h]0;priya_s@cloudshell: ~[01;32mpriya_s@cloudshell[00m:[01;34m~[00m[01;33m[00m$ expr 72 + 8
+[?2004l80
+[?2004h]0;priya_s@cloudshell: ~[01;32mpriya_s@cloudshell[00m:[01;34m~[00m[01;33m[00m$ expr 15 \* 4
+[?2004l60
+[?2004h]0;priya_s@cloudshell: ~[01;32mpriya_s@cloudshell[00m:[01;34m~[00m[01;33m[00m$ exit
+[?2004lexit
+
+Script done on 2026-12-16 12:10:13+05:30 [COMMAND_EXIT_CODE="0"]

@@ -1,0 +1,86 @@
+name: Deploy to GitHub Pages
+
+# One workflow for every site:
+#  - the original (course_linux) publishes itself on every push;
+#  - a teacher's FORK publishes the ORIGINAL's latest lessons every night, built
+#    with the fork's own settings (repository variables). So new modules reach every
+#    teacher's site on their own, and nothing in the fork ever has to be edited or merged.
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '30 20 * * *'     # every night, 02:00 India time
+  # Allows publishing by hand from the Actions tab
+  workflow_dispatch:
+
+# The default GITHUB_TOKEN can be read-only; the gh-pages push needs write access
+permissions:
+  contents: write
+  actions: write     # only for the keep-alive step at the end
+
+# Never let two deployments overlap — overlapping Pages deployments cause
+# "Deployment failed, try again later" errors
+concurrency:
+  group: gh-pages-deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    # The original publishes on push; a fork's own pushes change nothing (lessons come
+    # from the original), so on a fork only the nightly run and the manual button publish.
+    if: github.event_name != 'push' || !github.event.repository.fork
+    steps:
+      # Which repository holds the lessons: the original, if this is a fork.
+      - name: Find the original course
+        id: src
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          parent=$(gh api "repos/${GITHUB_REPOSITORY}" --jq '.parent.full_name // ""')
+          echo "repo=${parent:-$GITHUB_REPOSITORY}" >> "$GITHUB_OUTPUT"
+          echo "Lessons come from: ${parent:-$GITHUB_REPOSITORY}"
+
+      # v6+ of the official actions run on Node 24 (Node 20 was deprecated on runners in 2026)
+      - name: Checkout
+        uses: actions/checkout@v6
+        with:
+          repository: ${{ steps.src.outputs.repo }}
+          ref: main
+
+      - name: Setup Node
+        uses: actions/setup-node@v6
+        with:
+          node-version: 24
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build
+        run: npx vite build
+        env:
+          # The site lives at /<repository name>/ on GitHub Pages, whatever the fork is called.
+          SITE_BASE: /${{ github.event.repository.name }}/
+          # This site's own settings — see config/site.js
+          VITE_FH_GAS_URL: ${{ vars.FOOTHOLD_GAS_URL }}
+          VITE_FH_SIGNER: ${{ vars.FOOTHOLD_SIGNER }}
+          VITE_FH_SIGNER_ROLE: ${{ vars.FOOTHOLD_SIGNER_ROLE }}
+          VITE_FH_EDITION: ${{ vars.FOOTHOLD_EDITION }}
+          VITE_FH_REGISTER_URL: ${{ vars.FOOTHOLD_REGISTER_URL }}
+
+      # Publishes to THIS repository's gh-pages branch (the fork's, on a fork) —
+      # the action always targets the repository the workflow runs in.
+      - name: Deploy to GitHub Pages
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./dist
+
+      # GitHub switches off nightly runs in a repository with no commits for 60 days.
+      # A fork never needs commits, so re-enable this workflow on every run.
+      - name: Keep the nightly update switched on
+        if: github.event_name == 'schedule'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh api -X PUT "repos/${GITHUB_REPOSITORY}/actions/workflows/deploy.yml/enable"

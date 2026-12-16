@@ -1,0 +1,65 @@
+// ============================================================
+//  COURSE CONFIG — Foothold Linux: the lab observation notebook of
+//  CBS23SLU03 Linux Shell Scripting (B.Sc. (Hons) Bioinformatics, 2026-27).
+//  Built from Foothold Java's shell and its lab machinery (2026-12-16).
+//
+//  `hook`  — the two attention lines at the top of the Dashboard.
+//  `blurb` — one line per module and per unit on the Dashboard.
+//  `label` — optional module chip text on the Dashboard.
+//  `labRecord` — marks the lab module: its units are all mandatory lab work,
+//            counted on their own (not in the course %).
+//  `defaultOff` — on a module or a unit: hidden from students until the
+//            teacher switches it on in the Sheet's admin console. (In the local
+//            demo, with no backend, everything is shown: config/site.js.)
+//
+//  Experiment titles: the professor's 10-experiment list (course plan 2026-27).
+//  Only Experiment 1 is built so far (a demo for her review).
+// ============================================================
+
+import SITE from "./site.js";
+
+const COURSE_CONFIG = {
+
+  courseId:    "course_linux",
+  courseTitle: "Linux Shell Scripting Lab",
+  subtitle:    "Record it, upload it, know it by heart",
+  batch:       "2026-2027",
+
+  edition:     SITE.edition,
+
+  credit: {
+    text: "Foothold Linux lab notebook by Aishwarya S.",
+    url:  "",
+  },
+
+  certificate: {
+    signer:     SITE.signer,
+    signerRole: SITE.signerRole,
+  },
+
+  // No "for teachers" invitation on this site (see src/shell/Teachers.jsx).
+  adoption: { invite: false },
+
+  hook: {
+    line1: "Every genome pipeline in the world starts at a blinking prompt.",
+    line2: "Run it in Cloud Shell, upload your session, then prove you know the commands without looking.",
+  },
+
+  modules: [
+    {
+      moduleId:    "LAB",
+      moduleTitle: "Linux Shell Scripting Laboratory",
+      label:       "LAB",
+      icon:        "",
+      labRecord:   true,
+      defaultOff:  true,
+      blurb: "One page per experiment: record your Cloud Shell session, upload the log, and take the command test.",
+      units: [
+        { unitId: "LabExp1", title: "Getting Started with Linux: the Terminal and Basic Commands", defaultOff: true,
+          blurb: "whoami, pwd, uname, ls -a, echo and expr: your first conversation with Linux." },
+      ],
+    },
+  ],
+};
+
+export default COURSE_CONFIG;
