@@ -1,6 +1,6 @@
 # Foothold Linux lab: status
 
-Updated 2026-12-16. **Experiment 1 demo, pending the professor's review.** No backend, not on GitHub.
+Updated 2026-12-17. **Experiment 1 demo: look approved by the professor (2026-12-17).** No backend, not on GitHub.
 
 ## Built
 
@@ -54,7 +54,9 @@ Updated 2026-12-16. **Experiment 1 demo, pending the professor's review.** No ba
 
 ## Next
 
-1. Her review of the demo; then the backend: upload the log file to her Drive (a log can exceed a Sheet cell),
+0. **Teacher account** (professor, 2026-12-17): copy from Foothold Java after it is built there (see
+   CLAUDE.md). With it, the demo-only teacher panel becomes her real panel.
+1. The backend: upload the log file to her Drive (a log can exceed a Sheet cell),
    store test answers + log summary in LabEvents / a LabMarks tab, verdict list in the Sheet, roster with each
    student's Cloud Shell user name, lab day per experiment per class in the admin console.
 2. Experiments 2–10: questions per experiment; the matcher needs per-program rules for "own file names" and

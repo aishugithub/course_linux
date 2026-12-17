@@ -19,3 +19,7 @@ before shell work (the shell pages use the Foothold cream brand; lab pages use `
 - Before every commit: `node tools/logs/test_logcheck.mjs`, `node tools/logs/test_cmdtest.mjs`, `npx vite build`,
   and click through the changed experiment in the preview pane.
 - No Claude/AI attribution in commits or PRs.
+- **Teacher account (professor, 2026-12-17):** copy it from Foothold Java once built there (design: course_java
+  CLAUDE.md, "Teacher account"; Role column set only from the Sheet's Foothold menu). Linux extras: a teacher
+  sees the command-test answers, the demo's accept/reject panel becomes her real panel, and log upload is
+  optional for her. Build it together with the backend.
