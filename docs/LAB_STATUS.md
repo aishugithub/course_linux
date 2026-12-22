@@ -1,6 +1,8 @@
 # Foothold Linux lab: status
 
-Updated 2026-12-17. **Experiment 1 demo: look approved by the professor (2026-12-17).** No backend, not on GitHub.
+Updated 2026-12-22. **Experiment 1 demo: look approved by the professor (2026-12-17).** No backend yet (demo mode).
+GitHub: `aishugithub/course_linux` (public). Every push to `main` builds and publishes the site through
+`.github/workflows/deploy.yml` to https://aishugithub.github.io/course_linux/.
 
 ## Built
 
