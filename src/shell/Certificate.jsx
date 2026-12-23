@@ -5,7 +5,7 @@ import { certificateStatus } from './completion.js';
 import COURSE_CONFIG from '../../config/course.config.js';
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Certificate — the earned, verifiable proof of finishing Foothold Java.
+// Certificate — the earned, verifiable proof of finishing Foothold Linux.
 //
 // How it fits in: App.jsx renders <Certificate/> when view === 'certificate'
 // (reached from the Dashboard's certificate banner). Eligibility is read from
@@ -23,7 +23,7 @@ import COURSE_CONFIG from '../../config/course.config.js';
 // Deterministic hash → a stable, human-looking certificate id, so the same
 // learner always gets the same id and the professor can spot-check one.
 function certId(name) {
-  const seed = `${name}|course_java`;
+  const seed = `${name}|course_linux`;
   let h = 0;
   for (let i = 0; i < seed.length; i++) h = (h * 31 + seed.charCodeAt(i)) >>> 0;
   const hex = h.toString(16).toUpperCase().padStart(8, '0');
@@ -141,7 +141,7 @@ export default function Certificate({ student, onBack }) {
             <FootholdMark />
             <div>
               <div style={{ fontSize: 22, fontWeight: 700, letterSpacing: '-0.01em' }}>Foothold</div>
-              <div style={{ color: B.bronze, fontFamily: MONO, fontSize: 11, letterSpacing: '0.12em' }}>OOP WITH JAVA</div>
+              <div style={{ color: B.bronze, fontFamily: MONO, fontSize: 11, letterSpacing: '0.12em' }}>LINUX SHELL SCRIPTING</div>
             </div>
           </div>
 
@@ -154,8 +154,8 @@ export default function Certificate({ student, onBack }) {
 
           <div style={{ color: B.slate, fontSize: 15.5, lineHeight: 1.7, marginTop: 20, maxWidth: 680 }}>
             has climbed the full course and, through <b style={{ color: B.navy }}>all {status.cruciblesTotal} Crucibles</b> of
-            Foothold Java, forged understanding into skill — from how Java runs on any machine
-            to classes, objects and object-oriented design.
+            Foothold Linux, forged understanding into skill — from the first command at the prompt
+            to shell scripts that read and write sequence files.
           </div>
 
           <div style={{ fontStyle: 'italic', color: B.bronze, fontSize: 14, marginTop: 18 }}>“Get your footing. Keep climbing.”</div>

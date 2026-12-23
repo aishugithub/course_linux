@@ -9,6 +9,7 @@ export const LAB_PROGRAMS = [
     "title": "Meet the Terminal",
     "kind": "commands",
     "level": "basic",
+    "cwd": "~",
     "commands": [
      "echo \"Hello, Linux!\"",
      "whoami",
@@ -21,6 +22,7 @@ export const LAB_PROGRAMS = [
     "title": "Commands, Options and Arguments",
     "kind": "commands",
     "level": "basic",
+    "cwd": "~",
     "commands": [
      "ls",
      "ls -a",
@@ -40,6 +42,7 @@ export const LAB_PROGRAMS = [
     "title": "Directory Commands (2025-26 Ex 1)",
     "kind": "commands",
     "level": "basic",
+    "cwd": "~",
     "commands": [
      "cd ~",
      "mkdir biolab",
@@ -58,6 +61,7 @@ export const LAB_PROGRAMS = [
     "title": "Creating Files (2025-26 Ex 2)",
     "kind": "commands",
     "level": "basic",
+    "cwd": "~/biolab",
     "commands": [
      "touch notes.txt",
      "ls",
@@ -73,6 +77,7 @@ export const LAB_PROGRAMS = [
     "title": "Copy, Move, Rename and Delete",
     "kind": "commands",
     "level": "moderate",
+    "cwd": "~/biolab",
     "commands": [
      "cp dna/seq1.fasta results/",
      "cp dna/seq1.fasta dna/seq1_copy.fasta",
@@ -87,6 +92,7 @@ export const LAB_PROGRAMS = [
     "title": "Viewing and Counting a Data File",
     "kind": "commands",
     "level": "moderate",
+    "cwd": "~/biolab",
     "commands": [
      "cat patients.txt",
      "head -n 3 patients.txt",
@@ -106,6 +112,7 @@ export const LAB_PROGRAMS = [
     "title": "Writing Notes with vi",
     "kind": "commands",
     "level": "basic",
+    "cwd": "~/biolab",
     "commands": [
      "cat notes.txt"
     ]
@@ -114,6 +121,7 @@ export const LAB_PROGRAMS = [
     "title": "Writing a Primer File with Emacs",
     "kind": "commands",
     "level": "basic",
+    "cwd": "~/biolab",
     "commands": [
      "cat primer.fasta"
     ]
@@ -122,6 +130,7 @@ export const LAB_PROGRAMS = [
     "title": "Reading the Manual",
     "kind": "commands",
     "level": "moderate",
+    "cwd": "~",
     "commands": [
      "whatis mkdir",
      "whatis grep",
@@ -132,6 +141,7 @@ export const LAB_PROGRAMS = [
     "title": "Paths and Environment Variables",
     "kind": "commands",
     "level": "basic",
+    "cwd": "~",
     "commands": [
      "cd /",
      "pwd",
@@ -155,6 +165,7 @@ export const LAB_PROGRAMS = [
     "title": "Who Are the Users?",
     "kind": "commands",
     "level": "basic",
+    "cwd": "~",
     "commands": [
      "whoami",
      "grep \"^root:\" /etc/passwd",
@@ -166,6 +177,7 @@ export const LAB_PROGRAMS = [
     "title": "Reading and Changing Permissions (2025-26 Ex 3)",
     "kind": "commands",
     "level": "basic",
+    "cwd": "~/biolab",
     "commands": [
      "ls -l patients.txt",
      "echo 'echo \"Hello from a script\"' > hello.sh",
@@ -180,6 +192,7 @@ export const LAB_PROGRAMS = [
     "title": "grep, sort and Pipes (2025-26 Ex 3)",
     "kind": "commands",
     "level": "moderate",
+    "cwd": "~/biolab",
     "commands": [
      "grep \"O+\" patients.txt",
      "grep -i \"ravi\" patients.txt",
@@ -200,6 +213,7 @@ export const LAB_PROGRAMS = [
     "title": "Install conda with Miniforge",
     "kind": "commands",
     "level": "moderate",
+    "cwd": "~",
     "commands": [
      "wget -q https://github.com/conda-forge/miniforge/releases/latest/download/Miniforge3-Linux-x86_64.sh",
      "bash Miniforge3-Linux-x86_64.sh -b -p ~/miniforge3 > install.log",
@@ -211,6 +225,7 @@ export const LAB_PROGRAMS = [
     "title": "Configure Bioconda and Install SeqKit",
     "kind": "commands",
     "level": "moderate",
+    "cwd": "~",
     "commands": [
      "source ~/miniforge3/bin/activate",
      "conda config --add channels bioconda",
@@ -223,6 +238,7 @@ export const LAB_PROGRAMS = [
     "title": "Use SeqKit on Our FASTA Files",
     "kind": "commands",
     "level": "moderate",
+    "cwd": "~",
     "commands": [
      "source ~/miniforge3/bin/activate",
      "cd ~/biolab",
@@ -246,6 +262,20 @@ export const LAB_PROGRAMS = [
     "runs": [
      "bash hello.sh",
      "./hello.sh"
+    ],
+    "expect": [
+     [
+      "Hello! Welcome to Linux Shell Scripting.",
+      "Today we learn output statements.",
+      "Course : *",
+      "Credit : *"
+     ],
+     [
+      "Hello! Welcome to Linux Shell Scripting.",
+      "Today we learn output statements.",
+      "Course : *",
+      "Credit : *"
+     ]
     ]
    },
    {
@@ -255,6 +285,15 @@ export const LAB_PROGRAMS = [
     "file": "details.sh",
     "runs": [
      "bash details.sh"
+    ],
+    "expect": [
+     [
+      "Enter your name:",
+      "Enter your department:",
+      "Name : *",
+      "Department : *",
+      "Course : *"
+     ]
     ]
    },
    {
@@ -264,6 +303,18 @@ export const LAB_PROGRAMS = [
     "file": "arith.sh",
     "runs": [
      "bash arith.sh"
+    ],
+    "expect": [
+     [
+      "Enter first number:",
+      "Enter second number:",
+      "Addition : *",
+      "Subtraction : *",
+      "Multiplication : *",
+      "Division : *",
+      "Modulus : *",
+      "Exponent : *"
+     ]
     ]
    },
    {
@@ -273,6 +324,13 @@ export const LAB_PROGRAMS = [
     "file": "wild.sh",
     "runs": [
      "bash wild.sh"
+    ],
+    "expect": [
+     [
+      "All FASTA files:",
+      "seq + one character:",
+      "Number of FASTA files: *"
+     ]
     ]
    }
   ]
@@ -290,6 +348,17 @@ export const LAB_PROGRAMS = [
     "runs": [
      "bash pulse.sh",
      "bash pulse.sh"
+    ],
+    "expect": [
+     [
+      "Enter pulse rate (beats per minute):",
+      "Pulse is high - please rest and check again.",
+      "Thank you."
+     ],
+     [
+      "Enter pulse rate (beats per minute):",
+      "Thank you."
+     ]
     ]
    },
    {
@@ -300,6 +369,20 @@ export const LAB_PROGRAMS = [
     "runs": [
      "bash bmi.sh",
      "bash bmi.sh"
+    ],
+    "expect": [
+     [
+      "Enter weight in kg:",
+      "Enter height in metres:",
+      "BMI = *",
+      "Normal range"
+     ],
+     [
+      "Enter weight in kg:",
+      "Enter height in metres:",
+      "BMI = *",
+      "Above the normal range"
+     ]
     ]
    },
    {
@@ -311,6 +394,23 @@ export const LAB_PROGRAMS = [
      "bash bp.sh",
      "bash bp.sh",
      "bash bp.sh"
+    ],
+    "expect": [
+     [
+      "Enter systolic pressure (mm Hg):",
+      "Enter diastolic pressure (mm Hg):",
+      "Blood pressure: HIGH"
+     ],
+     [
+      "Enter systolic pressure (mm Hg):",
+      "Enter diastolic pressure (mm Hg):",
+      "Blood pressure: NORMAL"
+     ],
+     [
+      "Enter systolic pressure (mm Hg):",
+      "Enter diastolic pressure (mm Hg):",
+      "Blood pressure: LOW"
+     ]
     ]
    },
    {
@@ -323,6 +423,24 @@ export const LAB_PROGRAMS = [
      "bash sugar.sh",
      "bash sugar.sh",
      "bash sugar.sh"
+    ],
+    "expect": [
+     [
+      "Enter fasting blood sugar (mg/dL):",
+      "Low sugar (hypoglycaemia)"
+     ],
+     [
+      "Enter fasting blood sugar (mg/dL):",
+      "Normal"
+     ],
+     [
+      "Enter fasting blood sugar (mg/dL):",
+      "Prediabetes"
+     ],
+     [
+      "Enter fasting blood sugar (mg/dL):",
+      "Diabetes range"
+     ]
     ]
    }
   ]
@@ -339,6 +457,12 @@ export const LAB_PROGRAMS = [
     "file": "table.sh",
     "runs": [
      "bash table.sh"
+    ],
+    "expect": [
+     [
+      "Enter a number:",
+      "* x * = *"
+     ]
     ]
    },
    {
@@ -348,6 +472,12 @@ export const LAB_PROGRAMS = [
     "file": "growth.sh",
     "runs": [
      "bash growth.sh"
+    ],
+    "expect": [
+     [
+      "Hour * : * cells",
+      "After * hours the culture has * cells."
+     ]
     ]
    },
    {
@@ -359,6 +489,20 @@ export const LAB_PROGRAMS = [
      "bash codon.sh",
      "bash codon.sh",
      "bash codon.sh"
+    ],
+    "expect": [
+     [
+      "Enter a codon (e.g. ATG):",
+      "Methionine - the START codon"
+     ],
+     [
+      "Enter a codon (e.g. ATG):",
+      "STOP codon"
+     ],
+     [
+      "Enter a codon (e.g. ATG):",
+      "Not in our small table"
+     ]
     ]
    }
   ]
@@ -375,6 +519,12 @@ export const LAB_PROGRAMS = [
     "file": "welcome.sh",
     "runs": [
      "bash welcome.sh"
+    ],
+    "expect": [
+     [
+      "Welcome to the Bioinformatics Linux Lab",
+      "Calling the function twice:"
+     ]
     ]
    },
    {
@@ -384,6 +534,13 @@ export const LAB_PROGRAMS = [
     "file": "patient.sh",
     "runs": [
      "bash patient.sh"
+    ],
+    "expect": [
+     [
+      "Name : *",
+      "Age : *",
+      "Ward : *"
+     ]
     ]
    },
    {
@@ -393,6 +550,13 @@ export const LAB_PROGRAMS = [
     "file": "bmifunc.sh",
     "runs": [
      "bash bmifunc.sh"
+    ],
+    "expect": [
+     [
+      "Enter weight in kg:",
+      "Enter height in metres:",
+      "BMI = *"
+     ]
     ]
    },
    {
@@ -402,6 +566,12 @@ export const LAB_PROGRAMS = [
     "file": "banner.sh",
     "runs": [
      "bash banner.sh"
+    ],
+    "expect": [
+     [
+      "Patient Report",
+      "DNA Sequence Report"
+     ]
     ]
    }
   ]
@@ -418,6 +588,16 @@ export const LAB_PROGRAMS = [
     "file": "visits.sh",
     "runs": [
      "bash visits.sh"
+    ],
+    "expect": [
+     [
+      "Patient visit log",
+      "Ravi 110",
+      "Meena 95",
+      "Enter patient name:",
+      "Enter fasting sugar:",
+      "Saved. The file now contains:"
+     ]
     ]
    },
    {
@@ -427,6 +607,11 @@ export const LAB_PROGRAMS = [
     "file": "readpat.sh",
     "runs": [
      "bash readpat.sh"
+    ],
+    "expect": [
+     [
+      "* : fasting sugar *"
+     ]
     ]
    },
    {
@@ -436,6 +621,13 @@ export const LAB_PROGRAMS = [
     "file": "basecount.sh",
     "runs": [
      "bash basecount.sh"
+    ],
+    "expect": [
+     [
+      "Enter FASTA file name:",
+      "Sequence : *",
+      "Length : *"
+     ]
     ]
    },
    {
@@ -445,6 +637,15 @@ export const LAB_PROGRAMS = [
     "file": "dna2rna.sh",
     "runs": [
      "bash dna2rna.sh"
+    ],
+    "expect": [
+     [
+      "Enter FASTA file name:",
+      "DNA : *",
+      "RNA : *",
+      "* (RNA)",
+      "Saved results/rna.fasta:"
+     ]
     ]
    },
    {
@@ -456,6 +657,20 @@ export const LAB_PROGRAMS = [
      "bash checkfile.sh",
      "bash checkfile.sh",
      "bash checkfile.sh"
+    ],
+    "expect": [
+     [
+      "Enter a file or folder name:",
+      "* is a regular file."
+     ],
+     [
+      "Enter a file or folder name:",
+      "* is a directory."
+     ],
+     [
+      "Enter a file or folder name:",
+      "* does not exist."
+     ]
     ]
    }
   ]

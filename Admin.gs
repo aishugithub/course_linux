@@ -214,7 +214,7 @@ function start(json) {
   loadManifest(S.data.siteUrl);
 }
 function askSite(why) {
-  problem('<div class="err">' + (why ? esc(why) + '<br>' : '') + 'Paste the web address of your course site (for example https://yourname.github.io/course_java/):<br><br>'
+  problem('<div class="err">' + (why ? esc(why) + '<br>' : '') + 'Paste the web address of your course site (for example https://yourname.github.io/course_linux/):<br><br>'
     + '<input type="text" id="site" style="min-width:420px"> <button class="act" id="saveSite">Save</button></div>');
   status('');
   $('saveSite').onclick = function () {
@@ -309,7 +309,7 @@ function renderVis() {
 }
 
 function suggestTemp() {
-  var words = ['java', 'class', 'object', 'method', 'loop', 'array'];
+  var words = ['linux', 'shell', 'folder', 'prompt', 'script', 'sort'];
   return words[Math.floor(Math.random() * words.length)] + '-' + (1000 + Math.floor(Math.random() * 9000));
 }
 function renderPw() {

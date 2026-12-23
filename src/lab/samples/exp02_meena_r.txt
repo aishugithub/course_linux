@@ -1,0 +1,67 @@
+Script started on 2026-12-23 09:15:55+05:30 [TERM="xterm-256color" TTY="/dev/pts/2" COLUMNS="60" LINES="30"]
+[?2004h]0;meena_r@cloudshell: ~[01;32mmeena_r@cloudshell[00m:[01;34m~[00m[01;33m (bio-lab-2026)[00m$ cd
+[?2004l[?2004h]0;meena_r@cloudshell: ~[01;32mmeena_r@cloudshell[00m:[01;34m~[00m[01;33m (bio-lab-2026)[00m$ mkdir mygenome
+[?2004l[?2004h]0;meena_r@cloudshell: ~[01;32mmeena_r@cloudshell[00m:[01;34m~[00m[01;33m (bio-lab-2026)[00m$ cd mygenome
+[?2004l[?2004h]0;meena_r@cloudshell: ~/mygenome[01;32mmeena_r@cloudshell[00m:[01;34m~/mygenome[00m[01;33m (bio-lab-2026)[00m$ pwd
+[?2004l/home/meena_r/mygenome
+[?2004h]0;meena_r@cloudshell: ~/mygenome[01;32mmeena_r@cloudshell[00m:[01;34m~/mygenome[00m[01;33m (bio-lab-2026)[00m$ mkdir genes
+[?2004l[?2004h]0;meena_r@cloudshell: ~/mygenome[01;32mmeena_r@cloudshell[00m:[01;34m~/mygenome[00m[01;33m (bio-lab-2026)[00m$ mkdir proteins [A[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[Ks
+[?2004l[?2004h]0;meena_r@cloudshell: ~/mygenome[01;32mmeena_r@cloudshell[00m:[01;34m~/mygenome[00m[01;33m (bio-lab-2026)[00m$ mkdir output
+[?2004l[?2004h]0;meena_r@cloudshell: ~/mygenome[01;32mmeena_r@cloudshell[00m:[01;34m~/mygenome[00m[01;33m (bio-lab-2026)[00m$ ls
+[?2004l[0m[01;34mgenes[0m  [01;34moutput[0m  [01;34mproteins[0m
+[?2004h]0;meena_r@cloudshell: ~/mygenome[01;32mmeena_r@cloudshell[00m:[01;34m~/mygenome[00m[01;33m (bio-lab-2026)[00m$ cd genes
+[?2004l[?2004h]0;meena_r@cloudshell: ~/mygenome/genes[01;32mmeena_r@cloudshell[00m:[01;34m~/mygenome/genes[00m[01;33m (bio-lab-2026)[00m$ pwd
+[?2004l/home/meena_r/mygenome/genes
+[?2004h]0;meena_r@cloudshell: ~/mygenome/genes[01;32mmeena_r@cloudshell[00m:[01;34m~/mygenome/genes[00m[01;33m (bio-lab-2026)[00m$ cd ..
+[?2004l[?2004h]0;meena_r@cloudshell: ~/mygenome[01;32mmeena_r@cloudshell[00m:[01;34m~/mygenome[00m[01;33m (bio-lab-2026)[00m$ rmdir proteins [A[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[Ks
+[?2004l[?2004h]0;meena_r@cloudshell: ~/mygenome[01;32mmeena_r@cloudshell[00m:[01;34m~/mygenome[00m[01;33m (bio-lab-2026)[00m$ ls
+[?2004l[0m[01;34mgenes[0m  [01;34moutput[0m
+[?2004h]0;meena_r@cloudshell: ~/mygenome[01;32mmeena_r@cloudshell[00m:[01;34m~/mygenome[00m[01;33m (bio-lab-2026)[00m$ touch diary.tx t
+[?2004l[?2004h]0;meena_r@cloudshell: ~/mygenome[01;32mmeena_r@cloudshell[00m:[01;34m~/mygenome[00m[01;33m (bio-lab-2026)[00m$ ls
+[?2004ldiary.txt  [0m[01;34mgenes[0m  [01;34moutput[0m
+[?2004h]0;meena_r@cloudshell: ~/mygenome[01;32mmeena_r@cloudshell[00m:[01;34m~/mygenome[00m[01;33m (bio-lab-2026)[00m$ echo ">BRCA1 p art of a gene, typed by Meena" > genes/brca1.fasta
+[?2004l[?2004h]0;meena_r@cloudshell: ~/mygenome[01;32mmeena_r@cloudshell[00m:[01;34m~/mygenome[00m[01;33m (bio-lab-2026)[00m$ echo "ATGGATTT ATCTGCTCTTCG" >> genes/brca1.fasta
+[?2004l[?2004h]0;meena_r@cloudshell: ~/mygenome[01;32mmeena_r@cloudshell[00m:[01;34m~/mygenome[00m[01;33m (bio-lab-2026)[00m$ cd genes
+[?2004l[?2004h]0;meena_r@cloudshell: ~/mygenome/genes[01;32mmeena_r@cloudshell[00m:[01;34m~/mygenome/genes[00m[01;33m (bio-lab-2026)[00m$ echo ">T P53 part of a gene" > tp53.fasta
+[?2004l[?2004h]0;meena_r@cloudshell: ~/mygenome/genes[01;32mmeena_r@cloudshell[00m:[01;34m~/mygenome/genes[00m[01;33m (bio-lab-2026)[00m$ echo "AT GGAGGAGCCGCAGTCAGA" >> tp53.fasta
+[?2004l[?2004h]0;meena_r@cloudshell: ~/mygenome/genes[01;32mmeena_r@cloudshell[00m:[01;34m~/mygenome/genes[00m[01;33m (bio-lab-2026)[00m$ cat brca 1.fasta
+[?2004l>BRCA1 part of a gene, typed by Meena
+ATGGATTTATCTGCTCTTCG
+[?2004h]0;meena_r@cloudshell: ~/mygenome/genes[01;32mmeena_r@cloudshell[00m:[01;34m~/mygenome/genes[00m[01;33m (bio-lab-2026)[00m$ cd ..
+[?2004l[?2004h]0;meena_r@cloudshell: ~/mygenome[01;32mmeena_r@cloudshell[00m:[01;34m~/mygenome[00m[01;33m (bio-lab-2026)[00m$ ls genes
+[?2004lbrca1.fasta  tp53.fasta
+[?2004h]0;meena_r@cloudshell: ~/mygenome[01;32mmeena_r@cloudshell[00m:[01;34m~/mygenome[00m[01;33m (bio-lab-2026)[00m$ cp genes/brca1 .fasta output
+[?2004l[?2004h]0;meena_r@cloudshell: ~/mygenome[01;32mmeena_r@cloudshell[00m:[01;34m~/mygenome[00m[01;33m (bio-lab-2026)[00m$ cp genes/brca1 .fasta genes/copy.fasta
+[?2004l[?2004h]0;meena_r@cloudshell: ~/mygenome[01;32mmeena_r@cloudshell[00m:[01;34m~/mygenome[00m[01;33m (bio-lab-2026)[00m$ ls genes
+[?2004lbrca1.fasta  copy.fasta  tp53.fasta
+[?2004h]0;meena_r@cloudshell: ~/mygenome[01;32mmeena_r@cloudshell[00m:[01;34m~/mygenome[00m[01;33m (bio-lab-2026)[00m$ mv genes/copy. fasta output/old.fasta
+[?2004l[?2004h]0;meena_r@cloudshell: ~/mygenome[01;32mmeena_r@cloudshell[00m:[01;34m~/mygenome[00m[01;33m (bio-lab-2026)[00m$ ls genes outpu t
+[?2004lgenes:
+brca1.fasta  tp53.fasta
+
+output:
+brca1.fasta  old.fasta
+[?2004h]0;meena_r@cloudshell: ~/mygenome[01;32mmeena_r@cloudshell[00m:[01;34m~/mygenome[00m[01;33m (bio-lab-2026)[00m$ rm output/old. fasta
+[?2004l[?2004h]0;meena_r@cloudshell: ~/mygenome[01;32mmeena_r@cloudshell[00m:[01;34m~/mygenome[00m[01;33m (bio-lab-2026)[00m$ ls output
+[?2004lbrca1.fasta
+[?2004h]0;meena_r@cloudshell: ~/mygenome[01;32mmeena_r@cloudshell[00m:[01;34m~/mygenome[00m[01;33m (bio-lab-2026)[00m$ cat > ward.txt [A[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[Kt
+[?2004lLatha 41 O- 101
+Kumar 36 A+ 99
+Nila 29 B+ 140
+[?2004h]0;meena_r@cloudshell: ~/mygenome[01;32mmeena_r@cloudshell[00m:[01;34m~/mygenome[00m[01;33m (bio-lab-2026)[00m$ cat ward.txt
+[?2004lLatha 41 O- 101
+Kumar 36 A+ 99
+Nila 29 B+ 140
+[?2004h]0;meena_r@cloudshell: ~/mygenome[01;32mmeena_r@cloudshell[00m:[01;34m~/mygenome[00m[01;33m (bio-lab-2026)[00m$ head -2 ward.t xt
+[?2004lLatha 41 O- 101
+Kumar 36 A+ 99
+[?2004h]0;meena_r@cloudshell: ~/mygenome[01;32mmeena_r@cloudshell[00m:[01;34m~/mygenome[00m[01;33m (bio-lab-2026)[00m$ tail -n 1 ward .txt
+[?2004lNila 29 B+ 140
+[?2004h]0;meena_r@cloudshell: ~/mygenome[01;32mmeena_r@cloudshell[00m:[01;34m~/mygenome[00m[01;33m (bio-lab-2026)[00m$ wc -l ward.txt [A[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[Kt
+[?2004l3 ward.txt
+[?2004h]0;meena_r@cloudshell: ~/mygenome[01;32mmeena_r@cloudshell[00m:[01;34m~/mygenome[00m[01;33m (bio-lab-2026)[00m$ wc ward.txt
+[?2004l 3 12 46 ward.txt
+[?2004h]0;meena_r@cloudshell: ~/mygenome[01;32mmeena_r@cloudshell[00m:[01;34m~/mygenome[00m[01;33m (bio-lab-2026)[00m$ exit
+[?2004lexit
+
+Script done on 2026-12-23 09:17:01+05:30 [COMMAND_EXIT_CODE="0"]

@@ -10,7 +10,8 @@ import { T, FONT, MONO, tint } from "../kit/theme.js";
 import { LAB_PROGRAMS } from "./programs.js";
 import { CMD_TESTS, markAnswer, answerKey } from "./cmdtest.js";
 import { checkLog } from "./logcheck.js";
-import { SAMPLES } from "./samples.js";
+import { SAMPLES, SAMPLE_DAYS } from "./samples.js";
+import { EXP_RULES } from "./expRules.js";
 import { store, pageKey, VERDICTS_KEY, LABDAY_KEY, DRAFT_MARKS, DEMO } from "./labStore.js";
 import { labLog, setLabStudent, flushLab } from "./labLog.js";
 import { Kicker, Title, Card, Code, Chip, DemoNote, Button } from "./ui.jsx";
@@ -93,7 +94,7 @@ function Marks({ exp, questions, test, verdicts, log, saved, onSave, onVerdict }
             <strong>Your view, as the teacher.</strong> Answers the site could not mark come to you once. Your decision is added to the accepted (or wrong) answers,
             so it marks this student and everyone else who typed the same answer, however they spaced it. On the real site this list comes from all students, in the Sheet.
           </DemoNote>
-          {pending.length === 0 && <div style={{ color: T.muted, fontSize: 14 }}>Nothing waiting. (Try answering <Code>ls -A</Code> or <Code>uname -a</Code> in the command test.)</div>}
+          {pending.length === 0 && <div style={{ color: T.muted, fontSize: 14 }}>Nothing waiting. {EXP_RULES[exp.no]?.unsure && <>(Try answering <Code>{EXP_RULES[exp.no].unsure}</Code> in the command test.)</>}</div>}
           {pending.map(({ q, typed }) => (
             <Card key={q.id} style={{ marginBottom: 10, display: "flex", gap: 12, alignItems: "center", flexWrap: "wrap" }}>
               <div style={{ flex: 1, minWidth: 240 }}>
@@ -123,7 +124,7 @@ export default function LinuxLabPage({ unitId, no, student, challengeProgress = 
   const key = pageKey(unitId);
   const [st, setSt] = useState(() => ({ test: {}, log: null, pastes: 0, ...(store.get(key) || {}) }));
   const [verdicts, setVerdicts] = useState(() => store.get(VERDICTS_KEY, {}));
-  const [labDays, setLabDays] = useState(() => store.get(LABDAY_KEY, { LabExp1: "2026-12-16" }));
+  const [labDays, setLabDays] = useState(() => ({ ...SAMPLE_DAYS, ...store.get(LABDAY_KEY, {}) }));
   const [tab, setTab] = useState(0);
   const saved = challengeProgress.includes(unitId);
   const labDay = labDays[unitId] || "";
@@ -187,7 +188,7 @@ export default function LinuxLabPage({ unitId, no, student, challengeProgress = 
       </div>
 
       <div style={{ padding: "26px var(--pad) 0" }}>
-        {tab === 0 && <RecordSession exp={exp} file={file} onNext={() => open(1)} />}
+        {tab === 0 && <RecordSession exp={exp} rules={EXP_RULES[no]} file={file} onNext={() => open(1)} />}
         {tab === 1 && (
           <CommandTest key={st.test.submittedAt ? "marked" : "new"} exp={exp} questions={questions} test={st.test} verdicts={verdicts} demo={DEMO}
             onSubmit={(answers, results) => {

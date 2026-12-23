@@ -14,7 +14,8 @@ function Step({ n, title, children }) {
   );
 }
 
-export default function RecordSession({ exp, file, onNext }) {
+export default function RecordSession({ exp, rules = {}, file, onNext }) {
+  let n = 0;   // step numbers: the folder is made in Experiment 1 only
   return (
     <div style={{ maxWidth: 860 }}>
       <Kicker>EXPERIMENT {exp.no} · RECORD YOUR SESSION</Kicker>
@@ -25,45 +26,51 @@ export default function RecordSession({ exp, file, onNext }) {
         screenshots. (Screenshots still go in your record notebook.)
       </Lead>
 
-      <Step n={1} title="Open Cloud Shell">
+      <Step n={++n} title="Open Cloud Shell">
         Go to <strong>shell.cloud.google.com</strong> and sign in with your college Google account.
       </Step>
 
-      <Step n={2} title="First lab only: make a folder for your records">
-        <Term cmd="mkdir -p ~/records" />
-        Do this once. <Code>-p</Code> means: no error if the folder is already there. Your home folder is kept between
-        sessions, so the folder stays.
-      </Step>
+      {exp.no === 1 && (
+        <Step n={++n} title="First lab only: make a folder for your records">
+          <Term cmd="mkdir -p ~/records" />
+          Do this once. <Code>-p</Code> means: no error if the folder is already there. Your home folder is kept between
+          sessions, so the folder stays.
+        </Step>
+      )}
 
-      <Step n={3} title="Start recording">
+      <Step n={++n} title="Start recording">
         <Term cmd={`script ~/records/${file}`} reply={`Script started, output log file is '/home/you/records/${file}'.`} />
         From now on, everything is recorded. Start it once, at the beginning of the class.
+        {exp.no > 1 && <> If it says <em>No such file or directory</em>, make the folder first: <Code>mkdir -p ~/records</Code>.</>}
         <ToConfirm>that script is present in Cloud Shell (it is in Ubuntu 24.04's bsdutils)</ToConfirm>
       </Step>
 
-      <Step n={4} title={`Do Experiment ${exp.no} from your lab manual`}>
+      <Step n={++n} title={`Do Experiment ${exp.no} from your lab manual`}>
         These programs are checked in your log:
         <ol style={{ margin: "8px 0 8px", paddingLeft: 22 }}>
-          {exp.programs.map((p, i) => <li key={i} style={{ marginBottom: 3 }}><strong style={{ color: T.text }}>{p.title}</strong> <span style={{ color: T.muted }}>({p.commands ? p.commands.length + " commands" : "script"})</span></li>)}
+          {exp.programs.map((p, i) => <li key={i} style={{ marginBottom: 3 }}><strong style={{ color: T.text }}>{p.title}</strong> <span style={{ color: T.muted }}>({p.commands ? p.commands.length + " commands" : "script " + p.file})</span></li>)}
         </ol>
         <div style={{ background: tint(T.green, "12"), border: `1px solid ${tint(T.green, "40")}`, borderRadius: 8, padding: "8px 12px", color: T.text }}>
           Type the commands yourself. <strong>Typos, errors and second tries are fine:</strong> they show your effort and never cost marks.
-          Your own text and numbers are welcome (for example in <Code>echo</Code> and <Code>expr</Code>).
+          {rules.names}
         </div>
+        {(rules.before || []).map((b) => (
+          <div key={b.text} style={{ marginTop: 12 }}>{b.text}{b.cmd && <Term cmd={b.cmd} prompt={b.prompt} />}</div>
+        ))}
       </Step>
 
-      <Step n={5} title="Stop recording">
+      <Step n={++n} title="Stop recording">
         <Term cmd="exit" reply="Script done." />
         Without <Code>exit</Code> the end of your log may be missing.
       </Step>
 
-      <Step n={6} title="Download the file">
+      <Step n={++n} title="Download the file">
         In Cloud Shell, open the <strong>More</strong> menu (⋮) on the terminal's toolbar, choose <strong>Download</strong>, type the
         path <Code>records/{file}</Code> and click Download. The file lands in your computer's Downloads folder.
         <ToConfirm>the menu path and whether the path is typed from the home folder</ToConfirm>
       </Step>
 
-      <Step n={7} title="Upload it here">
+      <Step n={++n} title="Upload it here">
         Open the tab <strong>Upload today's log</strong>. The site reads the file and shows which programs you ran.
       </Step>
 

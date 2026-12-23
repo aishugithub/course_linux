@@ -62,6 +62,80 @@ assert.equal(r.programs[0].complete, true);
 assert.ok(!r.runs.some((x) => x.line === "exit"));
 assert.ok(r.minutes >= 29, "minutes " + r.minutes);
 
+// ── Experiment 2: files and folders, own names ──
+const exp2 = LAB_PROGRAMS[1];
+const line = (r, l) => r.runs.find((x) => x.line === l);
+const missing = (r) => r.programs.map((p) => p.commands.filter((c) => !c.run).map((c) => c.command));
+
+r = checkLog(read("exp02_priya_s.txt"), exp2, { labDay: "2026-12-23" });
+show("exp02 priya_s", r);
+assert.equal(r.programsDone, 4);
+assert.equal(r.retries, 2);                                             // cd.. and rmdir protien
+assert.equal(r.warnings.length, 0);
+assert.equal(line(r, "cat > patients.txt").status, "prep");             // typed the file with cat
+assert.deepEqual(r.ownNames, []);                                       // bioalb was a slip, put right
+
+r = checkLog(read("exp02_arun_k.txt"), exp2);
+show("exp02 arun_k", r);
+assert.deepEqual(r.programs.map((p) => p.complete), [true, false, false, false]);
+assert.deepEqual(missing(r)[1], ['echo "ATGCGTACGTTAGC" >> dna/seq1.fasta']);   // typed > twice: the header was lost
+assert.equal(missing(r)[2].length, 4);
+assert.equal(missing(r)[3].length, 5);
+assert.equal(line(r, "cp dna/seq1.fasta").status, "retry");
+
+r = checkLog(read("exp02_meena_r.txt"), exp2);
+show("exp02 meena_r", r);
+assert.equal(r.programsDone, 4);                                        // her own names, folders made one by one
+assert.equal(r.retries, 0);
+assert.equal(line(r, "mkdir proteins").status, "done");                 // prompt + command exactly fill the 60 columns
+assert.equal(line(r, "cat brca1.fasta").status, "done");                // from inside genes: the same file
+assert.ok(r.ownNames.some((n) => n.own === "tp53.fasta" && n.manual === "seq2.fasta"));
+
+// Short made-up sessions for single rules (prompt and output written by hand).
+const session = (rows, exp) => checkLog(`Script started on 2026-12-23 10:00:00+05:30 [COLUMNS="100" LINES="30"]\n` +
+  rows.map(([dir, cmd, out = ""]) => `t@cloudshell:${dir}$ ${cmd}\r\n${out ? out.replace(/\n/g, "\r\n") + "\r\n" : ""}`).join("") +
+  "\nScript done on 2026-12-23 10:30:00+05:30", exp);
+const status = (rows, exp = exp2) => session(rows, exp).runs.map((x) => x.status);
+assert.deepEqual(status([["~", "mkdir results protein dna"], ["~", "mkdir -p biolab"]]), ["done", "done"]);     // any order; -p is harmless
+assert.deepEqual(status([["~", "mkdir biolab && cd biolab"]]), ["done"]);
+assert.equal(session([["~", "mkdir biolab && cd biolab"]], exp2).programs[0].commands.filter((c) => c.run).length, 2);
+assert.deepEqual(status([["~", "mkdir biolab", "mkdir: cannot create directory 'biolab': File exists"]]), ["done"]);   // from an earlier session
+assert.deepEqual(status([["~/biolab", "rmdir dna", "rmdir: failed to remove 'dna': Directory not empty"]]), ["retry"]);
+assert.deepEqual(status([["~/biolab", "wc -w patients.txt", "24 patients.txt"]]), ["extra"]);                    // another option: exploring
+// A manual name means itself: looking at seq2 is not looking at seq1.
+assert.equal(session([["~/biolab", "cat dna/seq2.fasta", ">s"]], exp2).programs[1].commands.find((c) => c.command === "cat dna/seq1.fasta").run, null);
+// One own name cannot stand for two of the manual's names.
+r = session([["~/w", "echo \">a\" > dna/x.fa"], ["~/w", "echo \">b\" > dna/x.fa"]], exp2);
+assert.equal(r.programs[1].commands.filter((c) => c.run).length, 1);
+// A name tried once and dropped does not block the real one.
+r = session([["~", "mkdir try"], ["~", "mkdir lab"], ["~", "cd lab"], ["~/lab", "mkdir try prot out"], ["~/lab", "cd try"], ["~/lab/try", "cd .."], ["~/lab", "rmdir prot"]], exp2);
+assert.deepEqual(missing(r)[0], ["cd ~", "pwd", "ls", "pwd", "ls"]);
+
+// ── Script programs (Experiments 6 and 7), recorded in WSL ──
+const fixture = (f) => fs.readFileSync(new URL("./fixtures/" + f, import.meta.url), "utf8");
+r = checkLog(fixture("exp06_priya_s.txt"), LAB_PROGRAMS[5]);
+show("exp06 priya_s", r);
+assert.deepEqual(r.programs.map((p) => p.complete), [true, true, false, false]);
+assert.deepEqual(r.runs.filter((x) => x.line === "bash first.sh").map((x) => x.status), ["retry", "done"]);   // missing quote, then right
+assert.deepEqual(r.runs.filter((x) => x.line === "./first.sh").map((x) => x.status), ["retry", "done"]);      // before and after chmod
+assert.equal(line(r, "nano first.sh").status, "prep");
+assert.equal(line(r, "bash wild.sh").status, "differs");                // ran, but not the manual's output
+assert.equal(r.programs[3].differs, true);
+r = checkLog(fixture("exp07_arun_k.txt"), LAB_PROGRAMS[6]);
+show("exp07 arun_k", r);
+assert.equal(r.programs[0].complete, true);                             // both branches of the if reached
+assert.deepEqual(r.runs.filter((x) => x.line === "bash pulse.sh").map((x) => x.status), ["retry", "done", "done"]);
+assert.deepEqual(r.programs[1].commands.map((c) => !!c.run), [false, true]);   // "Above the normal range" twice, never "Normal range"
+
+// Every script program passes on the manual's own tested wording, and every command program on its own commands.
+for (const e of LAB_PROGRAMS) {
+  const rows = e.programs.flatMap((p) => p.kind === "script"
+    ? p.runs.map((c, i) => ["~/biolab", c, p.expect[i].map((t) => t.replace(/\*/g, "7")).join("\n")])
+    : p.commands.map((c) => ["~/biolab", c]));
+  const rep = session(rows, e);
+  assert.equal(rep.programsDone, e.programs.length, `Experiment ${e.no}: ${JSON.stringify(missing(rep))}`);
+}
+
 // Terminal replay: clear screen keeps earlier lines; a full-screen editor's screen is skipped.
 const t = replay("one\r\n\x1b[H\x1b[2J\x1b[3Jtwo\r\n\x1b[?1049hVIM SCREEN\x1b[?1049lthree\r\n", 80, 24).lines.map((l) => l.text).filter(Boolean);
 assert.deepEqual(t, ["one", "two", "three"]);

@@ -37,33 +37,56 @@ const NO_OPTIONS = new Set(["echo", "expr", "printf"]);
 const LONG = { "--all": "a", "--almost-all": "A", "--human-readable": "h", "--kernel-name": "s", "--recursive": "R", "--parents": "p", "--interactive": "i", "--verbose": "v", "--force": "f" };
 
 // { cmd, opts: Set, args: [{t,q}] } — options bundled or apart read the same (ls -la = ls -l -a).
-export function parseCommand(line) {
-  const w = shellWords(line);
+export function parseWords(w) {
   if (!w.length) return null;
   const cmd = w[0].t;
   const opts = new Set();
   const args = [];
   const optionsAllowed = !NO_OPTIONS.has(cmd);
   for (const x of w.slice(1)) {
-    if (optionsAllowed && !x.q && /^--[a-z]/.test(x.t)) opts.add(LONG[x.t] || x.t);
+    const lines = (cmd === "head" || cmd === "tail") && !x.q && /^-n?(\d+)$/.exec(x.t);   // head -3 = head -n3 = head -n 3
+    if (lines) { opts.add("n"); args.push({ t: lines[1], q: false }); }
+    else if (optionsAllowed && !x.q && /^--[a-z]/.test(x.t)) opts.add(LONG[x.t] || x.t);
     else if (optionsAllowed && !x.q && /^-[A-Za-z]+$/.test(x.t)) [...x.t.slice(1)].forEach((f) => opts.add(f));
     else args.push(x);
   }
+  if (cmd === "cd" && !args.length) args.push({ t: "~", q: false });                       // cd alone = cd ~
   return { cmd, opts, args };
+}
+export const parseCommand = (line) => parseWords(shellWords(line));
+
+// The commands of one line and what joins them: "a | b && c" -> parts [a, b, c], joins ["|", "&&"].
+const JOINS = new Set(["|", "&&", "||", ";", "&"]);
+export function splitLine(line) {
+  const parts = [[]], joins = [];
+  for (const w of shellWords(line)) {
+    if (w.op && JOINS.has(w.t)) { joins.push(w.t); parts.push([]); } else parts[parts.length - 1].push(w);
+  }
+  while (joins.length && !parts[parts.length - 1].length) { parts.pop(); joins.pop(); }      // a trailing ;
+  return { parts, joins };
 }
 
 export const sameSet = (a, b) => a.size === b.size && [...a].every((x) => b.has(x));
 
+// results/ and ./results name the same place as results.
+export const tidyPath = (t) => (t.length > 1 ? t.replace(/(.)\/+$/, "$1") : t).replace(/^\.\/(?=.)/, "");
+
 // A bare * is a wildcard; a quoted or escaped * is the multiply sign. Everything else: text only.
-export const sameWord = (a, b) => a.t === b.t && (a.t !== "*" || a.q === b.q);
+export const sameWord = (a, b) => !!a.op === !!b.op && tidyPath(a.t) === tidyPath(b.t) && (a.t !== "*" || a.q === b.q);
+
+// What echo prints, with > and >> told apart from the same signs inside quotes.
+const echoText = (args) => args.map((w, i) => (w.op ? "\u0001" + w.t : args[i - 1]?.op ? tidyPath(w.t) : w.t)).join(" ");
+
+function samePart(a, b) {
+  if (!a || !b || a.cmd !== b.cmd || !sameSet(a.opts, b.opts)) return false;
+  if (a.cmd === "echo") return echoText(a.args) === echoText(b.args);
+  return a.args.length === b.args.length && a.args.every((w, i) => sameWord(w, b.args[i]));
+}
 
 // Exact equivalence of two command lines after the normalising above.
 export function sameCommand(x, y) {
-  const a = typeof x === "string" ? parseCommand(x) : x;
-  const b = typeof y === "string" ? parseCommand(y) : y;
-  if (!a || !b || a.cmd !== b.cmd || !sameSet(a.opts, b.opts)) return false;
-  if (a.cmd === "echo") return a.args.map((w) => w.t).join(" ") === b.args.map((w) => w.t).join(" ");
-  return a.args.length === b.args.length && a.args.every((w, i) => sameWord(w, b.args[i]));
+  const a = splitLine(x), b = splitLine(y);
+  return a.joins.join() === b.joins.join() && a.parts.every((p, i) => samePart(parseWords(p), parseWords(b.parts[i])));
 }
 
 export function editDistance(a, b) {

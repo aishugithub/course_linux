@@ -1,17 +1,34 @@
 # Writes src/lab/programs.js from the lab manual's single source (content.py, SLIM edition).
-# The log checker uses it to know which commands each program needs.
+# The log checker uses it to know which commands each program needs, and for scripts what the output looks like
+# (from the manual's tested outputs, outputs.json: run run_tests.py there first if a program changed).
 #   python tools/export_programs.py "<course folder>/_build/lab_manual"
 # Re-run it whenever content.py changes. Never edit programs.js by hand.
 import json, re, sys, pathlib
 
 src = pathlib.Path(sys.argv[1]).resolve()
 sys.path.insert(0, str(src))
-import content  # noqa: E402
+import content, run_tests  # noqa: E402
+
+outputs = json.loads((src / "outputs.json").read_text(encoding="utf-8"))
 
 def clean(line):
     line = line.replace("[[", "").replace("]]", "")
     # drop a trailing comment the manual adds after two or more spaces
     return re.sub(r"\s{2,}#.*$", "", line).strip()
+
+# The fixed wording a script prints, "*" standing for every value: echo "BMI = $bmi" -> BMI = *
+def printed_texts(code):
+    texts = []
+    for m in re.finditer(r'(?:echo|printf|read -p)\s+"((?:[^"\\]|\\.|\$\([^()]*\))*)"', code):
+        t = re.sub(r"\$\(\(.*?\)\)|\$\([^()]*\)|\$\{[^}]*\}|\$\w+|%[sd]", "*", m.group(1)).replace("\\n", "")
+        t = re.sub(r"\s+", " ", t).strip()
+        if re.search(r"[A-Za-z]", t) and t not in texts:
+            texts.append(t)
+    return texts
+
+def shown(text, out):
+    pat = ".*".join(re.escape(x) for x in text.split("*"))
+    return any(re.search(pat, re.sub(r"\s+", " ", line)) for line in out.split("\n"))
 
 exps, _ = content.edition("slim")
 out = []
@@ -20,10 +37,20 @@ for e in exps:
     for p in e["programs"]:
         q = {"title": p["title"], "kind": p["kind"], "level": p.get("level", "")}
         if p["kind"] == "commands":
+            q["cwd"] = p["cwd"]
             q["commands"] = [clean(c) for c in p["commands"] if isinstance(c, str)]
         else:
             q["file"] = p["file"]
-            q["runs"] = [r["cmd"] for r in p.get("runs", []) if not r.get("silent")]
+            rec = outputs[run_tests.prog_id(e["no"], p, "slim")]
+            assert rec["hash"] == run_tests.runnable(p)["hash"], "output is stale, run run_tests.py: " + p["title"]
+            runs = [r for r in rec["runs"] if not r.get("silent")]
+            texts = printed_texts(run_tests.answer(p["code"]))
+            q["runs"] = [r["cmd"] for r in runs]
+            q["expect"] = [[t for t in texts if shown(t, r["out"])] for r in runs]
+            for i, r in enumerate(runs):   # text that reaches the screen through a function: use the output itself
+                if not q["expect"][i]:
+                    q["expect"][i] = [re.sub(r"\d+", "*", l.strip()) for l in r["out"].split("\n") if re.search("[A-Za-z]", l)]
+            assert all(q["expect"]), p["title"]
         progs.append(q)
     out.append({"no": e["no"], "title": e["title"], "co": e["co"], "programs": progs})
 

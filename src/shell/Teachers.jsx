@@ -59,7 +59,7 @@ export function TeacherStrip({ dismissible = false }) {
       padding: '9px 16px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 12,
     }}>
       <div style={{ textAlign: 'center', lineHeight: 1.5 }}>
-        <strong style={{ color: D.amber }}>Teaching Java?</strong>{' '}
+        <strong style={{ color: D.amber }}>Teaching Linux?</strong>{' '}
         Make Foothold your own: your site, your students, your class dashboard. Free.{' '}
         <a {...TEACHERS_LINK_PROPS} style={{ color: D.amber, fontWeight: 700, whiteSpace: 'nowrap' }}>
           See how →
@@ -94,7 +94,7 @@ function Card({ children, style }) {
 const GETS = [
   ['Your own course site', 'The whole course on your own web address, with your course title on it. Hosting is free.'],
   ['Your own record book', 'Sign-ins and progress are saved in your own Google Sheet. Your students’ data stays with you; nobody else can see it, including the author.'],
-  ['A class dashboard', 'See who is progressing, who has gone quiet for a week, which programs the class finds hard, and the most common Java errors in each lesson.'],
+  ['A class dashboard', 'See who is progressing, who has gone quiet for a week, which experiments are done, and which commands the class finds hard.'],
   ['A course that keeps growing', 'New modules reach your site on their own, every night. Your settings and your students’ records are never touched.'],
   ['A certificate with your name', 'Students who clear all ten Crucibles earn a course certificate that carries your name as the teacher.'],
   ['Help with the set-up', 'Follow the written guide, or let Claude take you through it one step at a time. Stuck? Write to us and we help.'],
@@ -104,7 +104,7 @@ const STEPS = [
   ['Register', 'Fill in the short form below. It takes about two minutes.'],
   ['Check your inbox', 'The set-up guide is emailed to you within a few minutes.'],
   ['Set it up', 'About 30 minutes, with a free GitHub account and a Google account. No programming: you only follow the steps.'],
-  ['Share your link', 'Give your students the address of your site. They register and start typing Java.'],
+  ['Share your link', 'Give your students the address of your site. They register and start their first experiment.'],
 ];
 
 const LEVELS = ['School students', 'College or university students', 'Working professionals or others'];
@@ -217,9 +217,9 @@ export default function Teachers({ onBack }) {
               Make Foothold your own course, for your own students
             </h1>
             <p style={{ color: D.inkSoft, fontSize: 17, lineHeight: 1.65, margin: '18px auto 0', maxWidth: 600 }}>
-              Foothold Java is a free course in object-oriented programming with Java, with {totalUnits}+ interactive
-              lessons. Students type and compile real Java in the browser from the first lesson, and every
-              program is checked the moment they press Run. You can run your own copy of it: your
+              Foothold Linux is a free lab notebook for a first course in Linux shell scripting, with {totalUnits} experiments.
+              Students work in Google Cloud Shell, upload the log of their session, which is checked at once, and
+              take a short command test typed from memory. You can run your own copy of it: your
               web address, your students, your class dashboard.
             </p>
             <div style={{ marginTop: 26 }}>

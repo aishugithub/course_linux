@@ -1,0 +1,47 @@
+Script started on 2026-12-23 09:17:08+05:30 [TERM="xterm-256color" TTY="/dev/pts/2" COLUMNS="100" LINES="30"]
+[?2004h]0;priya_s@cloudshell: ~[01;32mpriya_s@cloudshell[00m:[01;34m~[00m[01;33m[00m$ mkdir -p ~/biolab/dna; cd ~/biolab
+[?2004l[?2004h]0;priya_s@cloudshell: ~/biolab[01;32mpriya_s@cloudshell[00m:[01;34m~/biolab[00m[01;33m[00m$ touch dna/seq1.fasta dna/seq2.fasta
+[?2004l[?2004h]0;priya_s@cloudshell: ~/biolab[01;32mpriya_s@cloudshell[00m:[01;34m~/biolab[00m[01;33m[00m$ nano first.sh
+[?2004l[?2004h[?1049h[22;0;0t[1;30r(B[m[4l[?7h[39;49m[?1h=[?1h=[?25l[39;49m(B[m[H[2J[28;45H(B[0;7m[ New File ](B[m[H(B[0;7m  GNU nano 8.7.1                                 first.sh                                           [1;99H(B[m[29d(B[0;7m^G(B[m Help[15G(B[0;7m^O(B[m Write Out  (B[0;7m^F(B[m Where Is   (B[0;7m^K(B[m Cut[29;57H(B[0;7m^T(B[m Execute    (B[0;7m^C(B[m Location   (B[0;7mM-U(B[m Undo[30d(B[0;7m^X(B[m Exit[15G(B[0;7m^R(B[m Read File  (B[0;7m^\(B[m Replace    (B[0;7m^U(B[m Paste[57G(B[0;7m^J(B[m Justify    (B[0;7m^/(B[m Go To Line (B[0;7mM-E(B[m Redo[2d[?12l[?25h[?25l[1;59H(B[0;7m*[99G(B[m[?12l[?25h[2d[36m#[39m(B[m[?25l[?12l[?25h[36m![39m(B[m[?25l[?12l[?25h[36m/[39m(B[m[?25l[?12l[?25h[36mb[39m(B[m[?25l[?12l[?25h[36mi[39m(B[m[?25l[?12l[?25h[36mn[39m(B[m[?25l[?12l[?25h[36m/[39m(B[m[?25l[?12l[?25h[36mb[39m(B[m[?25l[?12l[?25h[36ma[39m(B[m[?25l[?12l[?25h[36ms[39m(B[m[?25l[?12l[?25h[36mh[39m(B[m[?25l[3d[?12l[?25h[?25l[?12l[?25he[?25l[?12l[?25hc[?25l[?12l[?25hh[?25l[?12l[?25h(B[0;1m[34mecho[39m(B[m[?25l[?12l[?25h[42m [49m(B[m[?25l[?12l[?25h "[?25l[?12l[?25hH[?25l[28d[K[?12l[?25h[3;8He[?25l[?12l[?25hl[?25l[?12l[?25hl[?25l[?12l[?25ho[?25l[?12l[?25h[32m![39m(B[m[?25l[?12l[?25h[42m [49m(B[m[?25l[?12l[?25h W[?25l[?12l[?25he[?25l[?12l[?25hl[?25l[?12l[?25hc[?25l[?12l[?25ho[?25l[?12l[?25hm[?25l[?12l[?25he[?25l[?12l[?25h[42m [49m(B[m[?25l[?12l[?25h t[?25l[?12l[?25ho[?25l[?12l[?25h[42m [49m(B[m[?25l[?12l[?25h L[?25l[?12l[?25hi[?25l[?12l[?25hn[?25l[?12l[?25hu[?25l[?12l[?25hx[?25l[?12l[?25h[42m [49m(B[m[?25l[?12l[?25h S[?25l[?12l[?25hh[?25l[?12l[?25he[?25l[?12l[?25hl[?25l[?12l[?25hl[?25l[?12l[?25h[42m [49m(B[m[?25l[?12l[?25h S[?25l[?12l[?25hc[?25l[?12l[?25hr[?25l[?12l[?25hi[?25l[?12l[?25hp[?25l[?12l[?25ht[?25l[?12l[?25hi[?25l[?12l[?25hn[?25l[?12l[?25hg[?25l[?12l[?25h.[?25l[?12l[?25h[6G(B[0;1m[33m"Hello! Welcome to Linux Shell Scripting."[39m(B[m[?25l[4d[?12l[?25h[?25l[?12l[?25he[?25l[?12l[?25hc[?25l[?12l[?25hh[?25l[?12l[?25h(B[0;1m[34mecho[39m(B[m[?25l[?12l[?25h[42m [49m(B[m[?25l[?12l[?25h "[?25l[?12l[?25hT[?25l[?12l[?25ho[?25l[?12l[?25hd[?25l[?12l[?25ha[?25l[?12l[?25hy[?25l[?12l[?25h[42m [49m(B[m[?25l[?12l[?25h w[?25l[?12l[?25he[?25l[?12l[?25h[42m [49m(B[m[?25l[?12l[?25h l[?25l[?12l[?25he[?25l[?12l[?25ha[?25l[?12l[?25hr[?25l[?12l[?25hn[?25l[?12l[?25h[42m [49m(B[m[?25l[?12l[?25h o[?25l[?12l[?25hu[?25l[?12l[?25ht[?25l[?12l[?25hp[?25l[?12l[?25hu[?25l[?12l[?25ht[?25l[?12l[?25h[42m [49m(B[m[?25l[?12l[?25h s[?25l[?12l[?25ht[?25l[?12l[?25ha[?25l[?12l[?25ht[?25l[?12l[?25he[?25l[?12l[?25hm[?25l[?12l[?25he[?25l[?12l[?25hn[?25l[?12l[?25ht[?25l[?12l[?25hs[?25l[5d[?12l[?25h[?25l[?12l[?25hp[?25l[?12l[?25hr[?25l[?12l[?25hi[?25l[?12l[?25hn[?25l[?12l[?25ht[?25l[?12l[?25h(B[0;1m[34mprintf[39m(B[m[?25l[?12l[?25h[42m [49m(B[m[?25l[?12l[?25h "[?25l[?12l[?25hC[?25l[?12l[?25ho[?25l[?12l[?25hu[?25l[?12l[?25hr[?25l[?12l[?25hs[?25l[?12l[?25he[?25l[?12l[?25h[42m [49m(B[m[?25l[?12l[?25h [32m:[39m(B[m[?25l[?12l[?25h[42m [49m(B[m[?25l[?12l[?25h %[?25l[?12l[?25hs[?25l[?12l[?25h[32m\[39m(B[m[?25l[?12l[?25hn[?25l[?12l[?25h[8G(B[0;1m[33m"Course : %s\n"[39m(B[m[?25l[?12l[?25h[42m [49m(B[m[?25l[?12l[?25h "[?25l[?12l[?25hC[?25l[?12l[?25hB[?25l[?12l[?25hS[?25l[?12l[?25h2[?25l[?12l[?25h3[?25l[?12l[?25hS[?25l[?12l[?25hL[?25l[?12l[?25hU[?25l[?12l[?25h0[?25l[?12l[?25h3[?25l[?12l[?25h[5;24H(B[0;1m[33m"CBS23SLU03"[39m(B[m[?25l[6d[?12l[?25h[?25l[?12l[?25hp[?25l[?12l[?25hr[?25l[?12l[?25hi[?25l[?12l[?25hn[?25l[?12l[?25ht[?25l[?12l[?25h(B[0;1m[34mprintf[39m(B[m[?25l[?12l[?25h[42m [49m(B[m[?25l[?12l[?25h "[?25l[?12l[?25hC[?25l[?12l[?25hr[?25l[?12l[?25he[?25l[?12l[?25hd[?25l[?12l[?25hi[?25l[?12l[?25ht[?25l[?12l[?25h[42m [49m(B[m[?25l[?12l[?25h [32m:[39m(B[m[?25l[?12l[?25h[42m [49m(B[m[?25l[?12l[?25h %[?25l[?12l[?25hd[?25l[?12l[?25h[32m\[39m(B[m[?25l[?12l[?25hn[?25l[?12l[?25h[8G(B[0;1m[33m"Credit : %d\n"[39m(B[m[?25l[?12l[?25h[42m [49m(B[m[?25l[?12l[?25h 1[?25l[7d[?12l[?25h[?25l[29;15H      (B[0;7mM-D(B[m DOS Format      (B[0;7mM-A(B[m Append[57G    (B[0;7mM-B(B[m Backup File     (B[0;7m^T(B[m Browse[K[30;2H(B[0;7mC(B[m Cancel           (B[0;7mM-M(B[m Mac Format      (B[0;7mM-P(B[m Prepend         (B[0;7m^Q(B[m Discard buffer[K[29;90H[A(B[0;7mWrite to File: first.sh                                                                             [28;24H(B[m[?12l[?25h[?25l[28;43H[1K (B[0;7m[ Writing... ](B[m[K[1;59H(B[0;7m [99G(B[m[28;42H(B[0;7m[ Wrote 6 lines ](B[m[29;15H(B[0;7m^O(B[m Write Out  (B[0;7m^F(B[m Where Is   (B[0;7m^K(B[m Cut  [57G(B[0;7m^T(B[m Execute    (B[0;7m^C(B[m Location   (B[0;7mM-U(B[m Undo[30;2H(B[0;7mX(B[m Exit       (B[0;7m^R(B[m Read File  (B[0;7m^\(B[m Replace    (B[0;7m^U(B[m Paste      (B[0;7m^J(B[m Justify    (B[0;7m^/(B[m Go To Line (B[0;7mM-E(B[m Redo[?12l[?25h[7d[?25l[28d[J[30d[?12l[?25h[30;1H[?1049l[23;0;0t[?1l>[?2004l[?2004h]0;priya_s@cloudshell: ~/biolab[01;32mpriya_s@cloudshell[00m:[01;34m~/biolab[00m[01;33m[00m$ bash first.sh
+[?2004lHello! Welcome to Linux Shell Scripting.
+first.sh: line 5: unexpected EOF while looking for matching `"'
+[?2004h]0;priya_s@cloudshell: ~/biolab[01;32mpriya_s@cloudshell[00m:[01;34m~/biolab[00m[01;33m[00m$ cat > first.sh
+[?2004l#!/bin/bash
+echo "Hello! Welcome to Linux Shell Scripting."
+echo "Today we learn output statements."
+printf "Course : %s\n" "CBS23SLU03"
+printf "Credit : %d\n" 1
+[?2004h]0;priya_s@cloudshell: ~/biolab[01;32mpriya_s@cloudshell[00m:[01;34m~/biolab[00m[01;33m[00m$ bash first.sh
+[?2004lHello! Welcome to Linux Shell Scripting.
+Today we learn output statements.
+Course : CBS23SLU03
+Credit : 1
+[?2004h]0;priya_s@cloudshell: ~/biolab[01;32mpriya_s@cloudshell[00m:[01;34m~/biolab[00m[01;33m[00m$ ./first.sh
+[?2004lbash: ./first.sh: Permission denied
+[?2004h]0;priya_s@cloudshell: ~/biolab[01;32mpriya_s@cloudshell[00m:[01;34m~/biolab[00m[01;33m[00m$ chmod +x first.sh
+[?2004l[?2004h]0;priya_s@cloudshell: ~/biolab[01;32mpriya_s@cloudshell[00m:[01;34m~/biolab[00m[01;33m[00m$ ./first.sh
+[?2004lHello! Welcome to Linux Shell Scripting.
+Today we learn output statements.
+Course : CBS23SLU03
+Credit : 1
+[?2004h]0;priya_s@cloudshell: ~/biolab[01;32mpriya_s@cloudshell[00m:[01;34m~/biolab[00m[01;33m[00m$ cat > details.sh
+[?2004lcourse="Linux Shell Scripting"
+read -p "Enter your name: " name
+read -p "Enter your department: " dept
+echo "Name       : $name"
+echo "Department : $dept"
+echo "Course     : $course"
+[?2004h]0;priya_s@cloudshell: ~/biolab[01;32mpriya_s@cloudshell[00m:[01;34m~/biolab[00m[01;33m[00m$ bash details.sh
+[?2004lEnter your name: Priya
+Enter your department: Bioinformatics
+Name       : Priya
+Department : Bioinformatics
+Course     : Linux Shell Scripting
+[?2004h]0;priya_s@cloudshell: ~/biolab[01;32mpriya_s@cloudshell[00m:[01;34m~/biolab[00m[01;33m[00m$ cat > wild.sh
+[?2004lecho "nothing like the manual"
+[?2004h]0;priya_s@cloudshell: ~/biolab[01;32mpriya_s@cloudshell[00m:[01;34m~/biolab[00m[01;33m[00m$ bash wild.sh
+[?2004lnothing like the manual
+[?2004h]0;priya_s@cloudshell: ~/biolab[01;32mpriya_s@cloudshell[00m:[01;34m~/biolab[00m[01;33m[00m$ exit
+[?2004lexit
+
+Script done on 2026-12-23 09:18:13+05:30 [COMMAND_EXIT_CODE="0"]

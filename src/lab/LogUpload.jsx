@@ -7,6 +7,8 @@ const MAX_BYTES = 2 * 1024 * 1024;
 const STATUS = {
   done: { label: "ran ✓", color: T.green, tip: "A command of the manual, run without an error" },
   retry: { label: "retry", color: T.yellow, tip: "A try on the way to the right command: counts as effort, never against you" },
+  prep: { label: "file", color: T.blue, tip: "Made or edited a file that a program needs" },
+  differs: { label: "differs", color: T.orange, tip: "The script ran, but printed something else than the manual's script" },
   extra: { label: "explored", color: T.slate, tip: "A command that is not in today's programs: fine to try things" },
 };
 
@@ -49,19 +51,27 @@ export function Report({ r }) {
           <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap", marginBottom: 8 }}>
             <strong style={{ fontSize: 16 }}>Program {i + 1}: {p.title}</strong>
             <Chip color={p.complete ? T.green : T.orange}>{p.complete ? "✓ Done" : "Not finished"}</Chip>
+            {p.differs && !p.complete && <Chip color={T.orange} title={STATUS.differs.tip}>output differs from the manual</Chip>}
             {p.retries > 0 && <Chip color={T.yellow} title={STATUS.retry.tip}>{p.retries} {p.retries === 1 ? "retry" : "retries"}</Chip>}
           </div>
           {p.commands.map((c, j) => (
             <div key={j} style={{ display: "flex", gap: 10, alignItems: "baseline", fontSize: 14, padding: "3px 0", borderTop: j ? `1px dashed ${T.border}` : "none" }}>
               <span style={{ width: 18, color: c.run ? T.green : T.red, fontWeight: 700 }}>{c.run ? "✓" : "✗"}</span>
-              <code style={{ fontFamily: CODE_FONT, minWidth: 220, color: T.text }}>{c.command}</code>
+              <code style={{ fontFamily: CODE_FONT, minWidth: 220, color: T.text }}>{c.command}{c.shows && <span style={{ color: T.muted }}>{"  → " + c.shows.replace(/\*/g, "…")}</span>}</code>
               <span style={{ color: c.run ? T.slate : T.red, fontFamily: c.run ? CODE_FONT : "inherit", fontSize: 13, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", flex: 1, minWidth: 0 }}>
-                {c.run ? (c.run.line !== c.command ? `you typed: ${c.run.line}  →  ` : "→  ") + (c.run.out.find((o) => o.trim()) || "(no output)") : "not found in your log"}
+                {c.run ? (c.run.line !== c.command ? `you typed: ${c.run.line}  →  ` : "→  ") + (c.run.out.find((o) => o.trim()) || "(no output)") : c.shows ? "this result is not in your log" : "not found in your log"}
               </span>
             </div>
           ))}
         </Card>
       ))}
+
+      {r.ownNames?.length > 0 && (
+        <div style={{ fontSize: 14, color: T.slate, lineHeight: 1.9 }}>
+          Your own names were recognised:{" "}
+          {r.ownNames.map((x, i) => <span key={x.own}>{i > 0 && ", "}<Code>{x.own}</Code> for {x.manual}</span>)}.
+        </div>
+      )}
 
       <Kicker><span style={{ display: "block", marginTop: 18 }}>YOUR SESSION, LINE BY LINE</span></Kicker>
       <div style={{ background: T.termBg, borderRadius: 10, padding: "10px 14px", fontFamily: CODE_FONT, fontSize: 13.5, lineHeight: 1.55, color: T.termText, overflowX: "auto" }}>
@@ -130,7 +140,7 @@ export default function LogUpload({ exp, file, log, samples, demo, labDay, onLab
           <div style={{ marginBottom: 6 }}>Or try a sample log, recorded with <Code>script</Code> in a real bash, typed key by key with typos:</div>
           <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
             {samples.map((s) => (
-              <button key={s.id} onClick={() => onLog(`exp0${exp.no}.txt`, s.text, s.id)} title={s.note}
+              <button key={s.id} onClick={() => s.load().then((text) => onLog(file, text, s.id)).catch(() => setErr("Could not load the sample. Try again."))} title={s.note}
                 style={{ padding: "8px 12px", borderRadius: 9, border: `1.5px solid ${log?.sample === s.id ? T.navy : T.borderStrong}`, background: log?.sample === s.id ? tint(T.navy, "10") : T.card, cursor: "pointer", fontFamily: "inherit", textAlign: "left" }}>
                 <strong style={{ color: T.text }}>{s.label}</strong> <span style={{ color: T.muted, fontSize: 12.5 }}>{s.note}</span>
               </button>

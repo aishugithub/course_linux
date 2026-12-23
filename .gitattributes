@@ -1,4 +1,5 @@
 # Session logs are raw terminal bytes: never convert their line endings.
 src/lab/samples/*.txt -text
+tools/logs/fixtures/*.txt -text
 # Run by bash in WSL.
 *.sh text eol=lf

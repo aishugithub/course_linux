@@ -13,7 +13,7 @@
 //            demo, with no backend, everything is shown: config/site.js.)
 //
 //  Experiment titles: the professor's 10-experiment list (course plan 2026-27).
-//  Only Experiment 1 is built so far (a demo for her review).
+//  Built so far: Experiments 1 and 2 (demo; 2 is waiting for her review).
 // ============================================================
 
 import SITE from "./site.js";
@@ -57,6 +57,8 @@ const COURSE_CONFIG = {
       units: [
         { unitId: "LabExp1", title: "Getting Started with Linux: the Terminal and Basic Commands", defaultOff: true,
           blurb: "whoami, pwd, uname, ls -a, echo and expr: your first conversation with Linux." },
+        { unitId: "LabExp2", title: "Directories and Files: File Management", defaultOff: true,
+          blurb: "mkdir, cd, cp, mv, rm, head and wc: build the folder every later lab lives in." },
       ],
     },
   ],

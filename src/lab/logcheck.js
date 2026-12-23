@@ -6,7 +6,9 @@
 // and works out which programs of the experiment were run successfully.
 // Typos and retries are effort: they are counted and shown, never taken off.
 
-import { parseCommand, sameSet, sameWord, editDistance } from "./shellwords.js";
+import { parseCommand, editDistance } from "./shellwords.js";
+import { buildSlots, assignRuns, isFileCommand, scriptRun, readLine } from "./runmatch.js";
+import { EXP_RULES } from "./expRules.js";
 
 // ── Header and footer lines that `script` (util-linux) writes ──
 // A recording continued with `script -a` (after Cloud Shell disconnects) has one
@@ -114,7 +116,7 @@ export function replay(body, cols = 80, height = 24) {
     }
     if (alt && ch !== "\x1b") continue;
     if (ch === "\r") { x = 0; wrapPending = false; continue; }
-    if (ch === "\n") { lineFeed(); wrapPending = false; continue; }
+    if (ch === "\n") { row(y).wrapped = false; lineFeed(); wrapPending = false; continue; }   // Enter ends the row, even one that is exactly full
     if (ch === "\b") { if (wrapPending) wrapPending = false; else if (x > 0) x--; corrections++; continue; }
     if (ch === "\t") { x = Math.min(cols - 1, (Math.floor(x / 8) + 1) * 8); continue; }
     if (code < 32 || code === 127) continue;                          // BEL and other controls
@@ -152,23 +154,19 @@ export function findCommands(lines) {
   return out;
 }
 
-const ERROR = /command not found|Command '.*' not found|No such file or directory|invalid option|unrecognized option|syntax error|missing operand|Permission denied|cannot access|non-integer argument|Not a directory|Usage:|usage:|Try '.+ --help'/;
+const ERROR = /command not found|Command '.*' not found|No such file or directory|invalid option|unrecognized option|syntax error|missing operand|Permission denied|cannot access|non-integer argument|Not a directory|Usage:|usage:|Try '.+ --help'|unexpected EOF|ambiguous redirect/;
+const SCRIPT_ERROR = /^\S+: line \d+: /;                       // bmi.sh: line 7: [: too many arguments
 
-// Does a run match a command of the manual? Options in any order; numbers and the text that
-// echo prints may be the student's own; operators, variables and everything else must match.
-export function runMatches(expected, actualLine) {
-  const e = parseCommand(expected), a = parseCommand(actualLine);
-  if (!e || !a || e.cmd !== a.cmd || !sameSet(e.opts, a.opts)) return false;
-  if (e.cmd === "echo") {
-    const vars = (w) => w.filter((x) => x.t.includes("$")).map((x) => x.t).sort().join(" ");
-    if (vars(e.args) !== vars(a.args)) return false;
-    return e.args.length === 0 || a.args.length > 0;
-  }
-  if (e.args.length !== a.args.length) return false;
-  return e.args.every((w, i) => (/^-?\d+(\.\d+)?$/.test(w.t) && /^-?\d+(\.\d+)?$/.test(a.args[i].t)) || sameWord(w, a.args[i]));
+// Did the command fail? Known messages, or a line that starts with the command's own name
+// ("rmdir: failed to remove ..."), except when it only reports or asks (mkdir -v, rm -i).
+export function failed(line, out) {
+  const names = readLine(line).parts.map((p) => p?.cmd).filter((c) => c && c !== "echo" && c !== "printf");
+  return out.some((o) => ERROR.test(o) || SCRIPT_ERROR.test(o) || /^\^C$|[^ ]\^C$/.test(o.trim()) ||
+    names.some((n) => o.startsWith(n + ": ") && !/: (created|removed|renamed) |\?\s*\w*$/.test(o)));
 }
 
-const ownWords = (p) => p.commands.map((c) => parseCommand(c)?.cmd).filter(Boolean);
+const EDITORS = new Set(["nano", "vi", "vim", "emacs"]);
+const LOOKING = new Set(["pwd", "clear", "history", "man", "date", "whatis"]);
 
 // The report for one experiment's log.
 //   experiment: one entry of LAB_PROGRAMS (programs.js);  opts.labDay: "YYYY-MM-DD" or ""
@@ -192,31 +190,42 @@ export function checkLog(raw, experiment, opts = {}) {
   const date = ts.started ? ts.started.slice(0, 10) : "";
   if (opts.labDay && date && date !== opts.labDay) warnings.push(`This log was recorded on ${date}, not on the lab day (${opts.labDay}).`);
 
-  // Each run: matched to a manual command, or a retry close to one, or an extra command.
-  const allExpected = experiment.programs.flatMap((p, pi) => p.commands.map((c, ci) => ({ pi, ci, c, cmd: parseCommand(c).cmd })));
-  const done = experiment.programs.map((p) => p.commands.map(() => null));
+  // Each run: matched to a manual command, a step that prepares files, a retry on the way, or an extra.
+  const plan = buildSlots(experiment, EXP_RULES[experiment.no]?.prep);
+  runs.forEach((r) => { r.ok = !failed(r.line, r.out); });
+  const { filled, slotOf, map } = assignRuns(runs, plan);
+  const wanted = plan.slots.filter((s) => !s.prep).map((s) => ({ pi: s.pi, cmd: s.script ? "bash" : parseCommand(s.text).cmd }));
+  let last = 0;
   const marked = runs.map((r) => {
-    const ok = !r.out.some((o) => ERROR.test(o));
-    const hits = allExpected.filter((x) => runMatches(x.c, r.line));
-    if (ok && hits.length) {
-      const free = hits.find((x) => !done[x.pi][x.ci]) || hits[0];
-      if (!done[free.pi][free.ci]) done[free.pi][free.ci] = r;
-      return { ...r, ok, status: "done", program: free.pi };
+    const slot = slotOf.get(r);
+    if (slot) {
+      if (!slot.prep) last = slot.pi;
+      return { ...r, status: slot.prep ? "prep" : "done", program: slot.pi };
     }
     const name = parseCommand(r.line)?.cmd || "";
-    const near = allExpected.find((x) => x.cmd === name) ||
-      allExpected.find((x) => name.toLowerCase() === x.cmd.toLowerCase() || (name.length > 2 && editDistance(name, x.cmd) <= 2));
-    if (near) return { ...r, ok, status: "retry", program: near.pi, why: !ok ? "error" : "not the manual's command" };
-    return { ...r, ok, status: "extra" };
+    const script = scriptRun(r.line);
+    if (script && r.ok) {                                              // ran, but printed something else than the manual's script
+      const own = plan.slots.find((s) => s.script && s.file === (map.get(script.file) || script.file));
+      return own ? { ...r, status: "differs", program: own.pi } : { ...r, status: "extra" };
+    }
+    if (r.ok && (EDITORS.has(name) || /^cat\s*>/.test(r.line))) return { ...r, status: "prep" };
+    if (r.ok && (isFileCommand(name) || LOOKING.has(name))) return { ...r, status: "extra" };
+    const close = (test) => { const c = wanted.filter(test); return c.find((x) => x.pi === last) || c.find((x) => x.pi > last) || c[0]; };
+    const near = close((x) => x.cmd === (script ? "bash" : name)) ||
+      close((x) => name.toLowerCase() === x.cmd.toLowerCase() || (name.length > 2 && editDistance(name, x.cmd) <= 2));
+    if (near) return { ...r, status: "retry", program: near.pi };
+    return { ...r, status: "extra" };
   });
 
   const programs = experiment.programs.map((p, pi) => {
-    const runsHere = marked.filter((r) => r.program === pi);
+    const slots = plan.slots.filter((s) => s.pi === pi && !s.prep);
     return {
       title: p.title,
-      commands: p.commands.map((c, ci) => ({ command: c, run: done[pi][ci] })),
-      complete: done[pi].every(Boolean),
-      retries: runsHere.filter((r) => r.status === "retry").length,
+      file: p.file,
+      commands: slots.map((s) => ({ command: s.text, run: filled.get(s) || null, shows: s.script ? (s.branch.length ? s.branch : s.expect).slice(-1)[0] : undefined })),
+      complete: slots.every((s) => filled.has(s)),
+      retries: marked.filter((r) => r.program === pi && r.status === "retry").length,
+      differs: marked.some((r) => r.program === pi && r.status === "differs"),
     };
   });
 
@@ -238,6 +247,7 @@ export function checkLog(raw, experiment, opts = {}) {
     retries: marked.filter((r) => r.status === "retry").length,
     extras: marked.filter((r) => r.status === "extra").map((r) => r.line),
     warnings,
-    ownCommands: [...new Set(experiment.programs.flatMap(ownWords))],
+    // Names the student chose (not a wrong name that was put right to the manual's later).
+    ownNames: [...map].filter(([, manual]) => !runs.some((r) => r.ok && r.line.split(/[\s/>]+/).includes(manual))).map(([own, manual]) => ({ own, manual })),
   };
 }

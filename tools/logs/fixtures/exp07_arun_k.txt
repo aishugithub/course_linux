@@ -1,0 +1,44 @@
+Script started on 2026-12-23 09:18:19+05:30 [TERM="xterm-256color" TTY="/dev/pts/2" COLUMNS="80" LINES="30"]
+[?2004h]0;arun_k@cloudshell: ~[01;32marun_k@cloudshell[00m:[01;34m~[00m[01;33m[00m$ cat > pulse.sh
+[?2004lread -p "Enter pulse rate (beats per minute): " pulse
+if [ $pulse -gt 100 ]
+then
+echo "Pulse is high - please rest and check again."
+fi
+echo "Thank you."
+[?2004h]0;arun_k@cloudshell: ~[01;32marun_k@cloudshell[00m:[01;34m~[00m[01;33m[00m$ bash pulse.sh
+[?2004lEnter pulse rate (beats per minute): 
+pulse.sh: line 2: [: -gt: unary operator expected
+Thank you.
+[?2004h]0;arun_k@cloudshell: ~[01;32marun_k@cloudshell[00m:[01;34m~[00m[01;33m[00m$ bash pulse.sh
+[?2004lEnter pulse rate (beats per minute): 64
+Thank you.
+[?2004h]0;arun_k@cloudshell: ~[01;32marun_k@cloudshell[00m:[01;34m~[00m[01;33m[00m$ bash pulse.sh
+[?2004lEnter pulse rate (beats per minute): 130
+Pulse is high - please rest and check again.
+Thank you.
+[?2004h]0;arun_k@cloudshell: ~[01;32marun_k@cloudshell[00m:[01;34m~[00m[01;33m[00m$ cat > bmi.sh
+[?2004lread -p "Enter weight in kg: " w
+read -p "Enter height in metres: " h
+bmi=$(echo "scale=2; $w / ($h * $h)" | bc)
+echo "BMI = $bmi"
+if [ $(echo "$bmi < 25" | bc) -eq 1 ]
+then
+echo "Normal range"
+else
+echo "Above the normal range"
+fi
+[?2004h]0;arun_k@cloudshell: ~[01;32marun_k@cloudshell[00m:[01;34m~[00m[01;33m[00m$ bash bmi.sh
+[?2004lEnter weight in kg: 90
+Enter height in metres: 1.6
+BMI = 35.15
+Above the normal range
+[?2004h]0;arun_k@cloudshell: ~[01;32marun_k@cloudshell[00m:[01;34m~[00m[01;33m[00m$ bash bmi.sh
+[?2004lEnter weight in kg: 95
+Enter height in metres: 1.7
+BMI = 32.87
+Above the normal range
+[?2004h]0;arun_k@cloudshell: ~[01;32marun_k@cloudshell[00m:[01;34m~[00m[01;33m[00m$ exit
+[?2004lexit
+
+Script done on 2026-12-23 09:19:03+05:30 [COMMAND_EXIT_CODE="0"]
