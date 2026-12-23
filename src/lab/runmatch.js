@@ -7,11 +7,14 @@
 import { splitLine, parseWords, sameSet, sameWord, tidyPath } from "./shellwords.js";
 
 // Commands whose words are files or folders (from word n on: chmod and grep have one other word first).
-const PATHS_FROM = { mkdir: 0, rmdir: 0, cd: 0, ls: 0, touch: 0, cat: 0, cp: 0, mv: 0, rm: 0, head: 0, tail: 0, wc: 0, sort: 0, less: 0, more: 0, nano: 0, vi: 0, vim: 0, emacs: 0, chmod: 1, grep: 1 };
+const PATHS_FROM = { mkdir: 0, rmdir: 0, cd: 0, ls: 0, touch: 0, cat: 0, cp: 0, mv: 0, rm: 0, head: 0, tail: 0, wc: 0, sort: 0, less: 0, more: 0, nano: 0, vi: 0, vim: 0, emacs: 0, source: 0, du: 0, bash: 0, chmod: 1, grep: 1, seqkit: 1 };
 export const isFileCommand = (cmd) => cmd in PATHS_FROM;
 const ANY_ORDER = new Set(["mkdir", "rmdir", "touch", "ls", "rm"]);          // mkdir a b = mkdir b a
 const ONE_BY_ONE = new Set(["mkdir", "rmdir", "touch"]);                       // mkdir a b = mkdir a, then mkdir b
-const HARMLESS = { mkdir: "pv", rmdir: "v", cp: "iv", mv: "iv", rm: "iv" };   // options that change nothing here
+const HARMLESS = { mkdir: "pv", rmdir: "v", cp: "iv", mv: "iv", rm: "iv", conda: "c" };   // options that change nothing here
+const MAY_MISS = { wget: "q", conda: "qy", emacs: "nw" };                    // options of the manual that only make it quieter or easier
+const SAME_CMD = { vim: "vi", ".": "source" };                                // two names of one command
+const PLUS_X = new Set(["u+x", "+x", "a+x"]);                                 // each lets the owner run the file
 const REDIRECT = new Set([">", ">>", "<", "2>", "2>>"]);
 const NUMBER = /^-?\d+(\.\d+)?$/;
 const fixedPart = (s) => s === "" || s === "." || s === ".." || s === "~" || /[*?[$]/.test(s);
@@ -24,7 +27,7 @@ function readPart(words) {
     else plain.push(words[i]);
   }
   const p = parseWords(plain);
-  return p && { ...p, redirs };
+  return p && { ...p, cmd: SAME_CMD[p.cmd] || p.cmd, redirs };
 }
 export function readLine(line) {
   const { parts, joins } = splitLine(line);
@@ -69,9 +72,13 @@ function samePath(cmd, e, a, env, found) {
 
 function sameArg(cmd, i, e, a, env, found) {
   if (sameWord(e, a)) return true;
+  if (cmd === "chmod" && i === 0) return PLUS_X.has(e.t) && PLUS_X.has(a.t);
   if (cmd !== "chmod" && NUMBER.test(e.t) && NUMBER.test(a.t)) return true;      // numbers may be the student's own
   return cmd in PATHS_FROM && i >= PATHS_FROM[cmd] && !a.op && !NUMBER.test(e.t) && samePath(cmd, e, a, env, found);
 }
+
+// grep in the student's own data may look for their own word (not in system files, not in  ls --help | grep reverse).
+const ownSearch = (e, args, env) => env.own && e.cmd === "grep" && e.args.length > 1 && !e.args[1].t.startsWith("/") && !args[0].op && args[0].t !== "";
 
 function orders(list) {
   if (list.length < 2 || list.length > 4) return [list];
@@ -79,18 +86,22 @@ function orders(list) {
 }
 
 function samePart(e, a, env, found) {
-  if (!e || !a || e.cmd !== a.cmd) return false;
-  const opts = new Set([...a.opts].filter((o) => e.opts.has(o) || !(HARMLESS[e.cmd] || "").includes(o)));
-  if (!sameSet(e.opts, opts) || e.redirs.length !== a.redirs.length) return false;
-  if (!e.redirs.every((r, i) => r.op === a.redirs[i].op && samePath("", r.to, a.redirs[i].to, env, found))) return false;
+  if (!e || !a) return false;
+  if (e.cmd !== a.cmd && !(e.cmd.startsWith("./") && a.cmd.includes("/") && samePath("", { t: e.cmd }, { t: a.cmd }, env, found))) return false;
+  const opts = new Set([...a.opts].filter((o) => e.opts.has(o) || !(HARMLESS[e.cmd] || "").includes(o[0])));
+  const wanted = new Set([...e.opts].filter((o) => opts.has(o) || !(MAY_MISS[e.cmd] || "").includes(o)));
+  if (!sameSet(wanted, opts)) return false;
+  const redirs = a.redirs.length ? e.redirs : e.redirs.filter((r) => !r.to.t.endsWith(".log"));   // > install.log only hides the messages
+  if (redirs.length !== a.redirs.length) return false;
+  if (!redirs.every((r, i) => r.op === a.redirs[i].op && samePath("", r.to, a.redirs[i].to, env, found))) return false;
   if (e.cmd === "echo") {                                                         // own text is fine; variables must match
-    const vars = (w) => w.filter((x) => x.t.includes("$")).map((x) => x.t).sort().join(" ");
+    const vars = (w) => w.flatMap((x) => x.t.match(/(?<!\\)\$(\w+|\(.*)/g) || []).sort().join(" ");
     return vars(e.args) === vars(a.args) && (e.args.length === 0 || a.args.length > 0);
   }
   if (e.args.length !== a.args.length) return false;
   for (const args of ANY_ORDER.has(e.cmd) ? orders(a.args) : [a.args]) {
     const mine = new Map(found);
-    if (e.args.every((w, i) => sameArg(e.cmd, i, w, args[i], env, mine))) { mine.forEach((v, k) => found.set(k, v)); return true; }
+    if (e.args.every((w, i) => sameArg(e.cmd, i, w, args[i], env, mine) || (i === 0 && ownSearch(e, args, env)))) { mine.forEach((v, k) => found.set(k, v)); return true; }
   }
   return false;
 }
@@ -122,6 +133,14 @@ function onScreen(text, out) {
 }
 const share = (texts, out) => (texts.length ? texts.filter((t) => onScreen(t, out)).length / texts.length : 1);
 
+// cat and grep that show nothing (an empty file, no line found) have not done their step.
+export function showsNothing(run) {
+  const { parts } = readLine(run.line);
+  const p = parts.length === 1 && parts[0];
+  if (!p || p.redirs.some((r) => r.op !== "<") || (p.cmd !== "cat" && p.cmd !== "grep")) return false;
+  return !run.out.some((o) => o.trim() && !(p.cmd === "grep" && p.opts.has("c") && o.trim() === "0"));
+}
+
 // Did this run print what the manual's run prints? At least half of the wording, and, when the
 // manual runs the script several times to reach different branches, the wording of that branch.
 function sameOutput(slot, out) {
@@ -130,7 +149,7 @@ function sameOutput(slot, out) {
 }
 
 // ── The manual's commands of one experiment, as slots ──
-export function buildSlots(experiment, prep = []) {
+export function buildSlots(experiment, prep = [], onTheWay = []) {
   const slots = [];
   const names = new Set();
   const addNames = (parts) => parts.forEach((p) => {
@@ -155,7 +174,7 @@ export function buildSlots(experiment, prep = []) {
     p.commands.forEach((c, ci) => {
       const line = readLine(c);
       addNames(line.parts);
-      slots.push({ pi, ci, text: c, line, cwd });
+      slots.push({ pi, ci, text: c, line, cwd, onTheWay: onTheWay.includes(c) });
       if (line.parts.length === 1 && line.parts[0]?.cmd === "cd") cwd = resolve(line.parts[0].args[0].t, cwd).join("/").replace(/^\/\//, "/");
     });
   });
@@ -184,8 +203,8 @@ function pick(free, last) {
 // runs: [{ line, out, ok, dir, user }] in the order typed. Returns
 //   filled: Map slot -> run,  slotOf: Map run -> first slot it matched,  map: own name -> manual name
 export function assignRuns(runs, { slots, names }) {
-  const items = runs.filter((r) => r.ok).flatMap(pieces).map((x) => ({ ...x, script: x.partOf ? null : scriptRun(x.run.line) }));
-  const already = runs.filter((r) => !r.ok && r.out.some((o) => /^mkdir: .*File exists/.test(o))).flatMap(pieces);
+  const items = runs.filter((r) => r.ok && !r.nothing).flatMap(pieces).map((x) => ({ ...x, script: x.partOf ? null : scriptRun(x.run.line) }));
+  const already = runs.filter((r) => !r.ok && r.out.some((o) => /^mkdir: .*File exists|^ERROR: File or directory already exists/.test(o))).flatMap(pieces);
 
   const attempt = (bans) => {
     const filled = new Map(), slotOf = new Map(), itemSlot = new Map(), map = new Map();
@@ -242,6 +261,21 @@ export function assignRuns(runs, { slots, names }) {
         const found = new Map();
         if (!slot.script && !filled.has(slot) && fits(slot, item, true, found)) { give(item, slot, found); break; }
       }
+    }
+    // A cd that only gets the student to the work folder (onTheWay in expRules.js) is not missed when the
+    // next command was done on the right files from somewhere else.
+    for (const slot of slots) {
+      if (!slot.onTheWay || filled.has(slot)) continue;
+      const next = slots.find((s) => s.pi === slot.pi && s.ci === slot.ci + 1);
+      if (filled.has(next)) filled.set(slot, filled.get(next));
+    }
+    // source ~/miniforge3/bin/activate lasts until the terminal closes: once is enough for the later
+    // programs too, and it is not needed when the prompt already shows (base).
+    for (const slot of slots) {
+      if (slot.script || filled.has(slot) || slot.line.parts[0]?.cmd !== "source") continue;
+      const other = [...filled.keys()].find((s) => s.text === slot.text);
+      const run = other ? filled.get(other) : runs.find((r) => r.env);
+      if (run) filled.set(slot, run);
     }
     return { filled, slotOf, map };
   };

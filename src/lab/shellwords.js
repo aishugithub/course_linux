@@ -34,7 +34,10 @@ export function shellWords(line) {
 
 // Commands whose words starting with "-" are not options (echo prints them, expr does sums).
 const NO_OPTIONS = new Set(["echo", "expr", "printf"]);
-const LONG = { "--all": "a", "--almost-all": "A", "--human-readable": "h", "--kernel-name": "s", "--recursive": "R", "--parents": "p", "--interactive": "i", "--verbose": "v", "--force": "f" };
+const LONG = { "--all": "a", "--almost-all": "A", "--human-readable": "h", "--kernel-name": "s", "--recursive": "R", "--parents": "p", "--interactive": "i", "--verbose": "v", "--force": "f",
+  "--ignore-case": "i", "--count": "c", "--numeric-sort": "n", "--summarize": "s", "--version": "V", "--yes": "y", "--quiet": "q" };
+// Options that take a value: sort -k2 = sort -k 2 = -k "2". They are kept as "k=2".
+const WITH_VALUE = { sort: "kt", cut: "dfc", conda: "c" };
 
 // { cmd, opts: Set, args: [{t,q}] } — options bundled or apart read the same (ls -la = ls -l -a).
 export function parseWords(w) {
@@ -43,7 +46,20 @@ export function parseWords(w) {
   const opts = new Set();
   const args = [];
   const optionsAllowed = !NO_OPTIONS.has(cmd);
-  for (const x of w.slice(1)) {
+  const rest = w.slice(1);
+  for (let i = 0; i < rest.length; i++) {
+    const x = rest[i];
+    if (WITH_VALUE[cmd] && /^-[A-Za-z]/.test(x.t)) {
+      for (let k = 1; k < x.t.length; k++) {
+        const f = x.t[k];
+        if (!WITH_VALUE[cmd].includes(f)) { opts.add(f); continue; }
+        let v = x.t.slice(k + 1) || (rest[i + 1] && !rest[i + 1].op ? rest[++i].t : "");
+        if (cmd === "sort" && f === "k" && /^\d+n$/.test(v)) { v = v.slice(0, -1); opts.add("n"); }   // -k2n = -k2 -n
+        opts.add(`${f}=${v}`);
+        break;
+      }
+      continue;
+    }
     const lines = (cmd === "head" || cmd === "tail") && !x.q && /^-n?(\d+)$/.exec(x.t);   // head -3 = head -n3 = head -n 3
     if (lines) { opts.add("n"); args.push({ t: lines[1], q: false }); }
     else if (optionsAllowed && !x.q && /^--[a-z]/.test(x.t)) opts.add(LONG[x.t] || x.t);

@@ -6,8 +6,8 @@
 // and works out which programs of the experiment were run successfully.
 // Typos and retries are effort: they are counted and shown, never taken off.
 
-import { parseCommand, editDistance } from "./shellwords.js";
-import { buildSlots, assignRuns, isFileCommand, scriptRun, readLine } from "./runmatch.js";
+import { parseCommand, editDistance, sameCommand } from "./shellwords.js";
+import { buildSlots, assignRuns, isFileCommand, scriptRun, readLine, showsNothing } from "./runmatch.js";
 import { EXP_RULES } from "./expRules.js";
 
 // ── Header and footer lines that `script` (util-linux) writes ──
@@ -40,6 +40,12 @@ export function replay(body, cols = 80, height = 24) {
   let top = 0, y = 0, x = 0, wrapPending = false, rev = false, alt = null, saved = null, corrections = 0;
   const row = (i) => { while (rows.length <= i) rows.push({ c: [], wrapped: false, rev: false }); return rows[i]; };
   row(0);
+  // Backspaces and arrows count as typing fixes on a command line only, not in a program's progress display.
+  const fix = () => {
+    let i = y;
+    while (i > 0 && rows[i - 1].wrapped) i--;
+    if (PROMPT.test(rows.slice(i, y + 1).map((r) => r.c.join("")).join(""))) corrections++;
+  };
   const lineFeed = () => { y++; row(y); if (y >= top + height) top = y - height + 1; };
   const put = (ch) => {
     if (alt) return;
@@ -76,7 +82,7 @@ export function replay(body, cols = 80, height = 24) {
           case "A": y = Math.max(top, y - p1); break;
           case "B": y += p1; row(y); break;
           case "C": x = Math.min(cols - 1, x + p1); break;
-          case "D": x = Math.max(0, x - p1); corrections++; break;
+          case "D": x = Math.max(0, x - p1); fix(); break;
           case "G": x = Math.min(cols - 1, p1 - 1); break;
           case "d": y = top + p1 - 1; row(y); break;
           case "H": case "f": y = top + (Number.isNaN(ps[0]) ? 1 : ps[0] || 1) - 1; x = (Number.isNaN(ps[1]) ? 1 : ps[1] || 1) - 1; row(y); break;
@@ -117,7 +123,7 @@ export function replay(body, cols = 80, height = 24) {
     if (alt && ch !== "\x1b") continue;
     if (ch === "\r") { x = 0; wrapPending = false; continue; }
     if (ch === "\n") { row(y).wrapped = false; lineFeed(); wrapPending = false; continue; }   // Enter ends the row, even one that is exactly full
-    if (ch === "\b") { if (wrapPending) wrapPending = false; else if (x > 0) x--; corrections++; continue; }
+    if (ch === "\b") { if (wrapPending) wrapPending = false; else if (x > 0) x--; fix(); continue; }
     if (ch === "\t") { x = Math.min(cols - 1, (Math.floor(x / 8) + 1) * 8); continue; }
     if (code < 32 || code === 127) continue;                          // BEL and other controls
     put(ch);
@@ -136,8 +142,8 @@ export function replay(body, cols = 80, height = 24) {
   return { lines, corrections };
 }
 
-// user@host:dir (project)$ command
-const PROMPT = /^([a-z_][a-z0-9_.-]*)@([A-Za-z0-9.-]+):(.*?)( \([^)]*\))?\$ ?(.*)$/;
+// user@host:dir (project)$ command      conda puts (base) in front
+const PROMPT = /^(?:\((\S+)\) )?([a-z_][a-z0-9_.-]*)@([A-Za-z0-9.-]+):(.*?)( \([^)]*\))?\$ ?(.*)$/;
 
 export function findCommands(lines) {
   const out = [];
@@ -145,7 +151,7 @@ export function findCommands(lines) {
   for (const l of lines) {
     const m = PROMPT.exec(l.text);
     if (m) {
-      cur = { user: m[1], host: m[2], dir: m[3], project: (m[4] || "").trim().replace(/^\(|\)$/g, ""), line: m[5].trim(), out: [], pasted: l.rev };
+      cur = { env: m[1] || "", user: m[2], host: m[3], dir: m[4], project: (m[5] || "").trim().replace(/^\(|\)$/g, ""), line: m[6].trim(), out: [], pasted: l.rev };
       cur.cancelled = cur.line.includes("^C");
       if (cur.cancelled) cur.line = cur.line.replace(/\^C.*$/, "").trim();
       out.push(cur);
@@ -154,7 +160,7 @@ export function findCommands(lines) {
   return out;
 }
 
-const ERROR = /command not found|Command '.*' not found|No such file or directory|invalid option|unrecognized option|syntax error|missing operand|Permission denied|cannot access|non-integer argument|Not a directory|Usage:|usage:|Try '.+ --help'|unexpected EOF|ambiguous redirect/;
+const ERROR = /command not found|Command '.*' not found|No such file or directory|invalid option|unrecognized option|syntax error|missing operand|Permission denied|cannot access|non-integer argument|Not a directory|Usage:|usage:|Try '.+ --help'|unexpected EOF|ambiguous redirect|nothing appropriate|No manual entry|system has been minimized|unable to resolve host|ERROR \d{3}:|^ERROR\b|^\w*Error: |^\[ERRO\]/;
 const SCRIPT_ERROR = /^\S+: line \d+: /;                       // bmi.sh: line 7: [: too many arguments
 
 // Did the command fail? Known messages, or a line that starts with the command's own name
@@ -191,10 +197,14 @@ export function checkLog(raw, experiment, opts = {}) {
   if (opts.labDay && date && date !== opts.labDay) warnings.push(`This log was recorded on ${date}, not on the lab day (${opts.labDay}).`);
 
   // Each run: matched to a manual command, a step that prepares files, a retry on the way, or an extra.
-  const plan = buildSlots(experiment, EXP_RULES[experiment.no]?.prep);
-  runs.forEach((r) => { r.ok = !failed(r.line, r.out); });
+  const plan = buildSlots(experiment, EXP_RULES[experiment.no]?.prep, EXP_RULES[experiment.no]?.onTheWay);
+  const refused = EXP_RULES[experiment.no]?.refused || [];              // the manual shows that these are not allowed
+  runs.forEach((r) => {
+    r.ok = !failed(r.line, r.out) || (refused.some((c) => sameCommand(c, r.line)) && r.out.some((o) => /Permission denied/.test(o)));
+    r.nothing = r.ok && showsNothing(r);
+  });
   const { filled, slotOf, map } = assignRuns(runs, plan);
-  const wanted = plan.slots.filter((s) => !s.prep).map((s) => ({ pi: s.pi, cmd: s.script ? "bash" : parseCommand(s.text).cmd }));
+  const wanted = plan.slots.filter((s) => !s.prep).map((s) => ({ pi: s.pi, cmd: s.script || scriptRun(s.text) ? "bash" : parseCommand(s.text).cmd }));
   let last = 0;
   const marked = runs.map((r) => {
     const slot = slotOf.get(r);
@@ -209,7 +219,7 @@ export function checkLog(raw, experiment, opts = {}) {
       return own ? { ...r, status: "differs", program: own.pi } : { ...r, status: "extra" };
     }
     if (r.ok && (EDITORS.has(name) || /^cat\s*>/.test(r.line))) return { ...r, status: "prep" };
-    if (r.ok && (isFileCommand(name) || LOOKING.has(name))) return { ...r, status: "extra" };
+    if (r.ok && !r.nothing && (isFileCommand(name) || LOOKING.has(name))) return { ...r, status: "extra" };
     const close = (test) => { const c = wanted.filter(test); return c.find((x) => x.pi === last) || c.find((x) => x.pi > last) || c[0]; };
     const near = close((x) => x.cmd === (script ? "bash" : name)) ||
       close((x) => name.toLowerCase() === x.cmd.toLowerCase() || (name.length > 2 && editDistance(name, x.cmd) <= 2));

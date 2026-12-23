@@ -13,7 +13,7 @@
 //            demo, with no backend, everything is shown: config/site.js.)
 //
 //  Experiment titles: the professor's 10-experiment list (course plan 2026-27).
-//  Built so far: Experiments 1 and 2 (demo; 2 is waiting for her review).
+//  Built so far: Experiments 1 to 5 (demo; 3 to 5 are waiting for her review).
 // ============================================================
 
 import SITE from "./site.js";
@@ -59,6 +59,12 @@ const COURSE_CONFIG = {
           blurb: "whoami, pwd, uname, ls -a, echo and expr: your first conversation with Linux." },
         { unitId: "LabExp2", title: "Directories and Files: File Management", defaultOff: true,
           blurb: "mkdir, cd, cp, mv, rm, head and wc: build the folder every later lab lives in." },
+        { unitId: "LabExp3", title: "Editors (vi / vim, Emacs), the man Page, Directory Structure, Path and Environment Variables", defaultOff: true,
+          blurb: "vi, Emacs, man, absolute and relative paths, $HOME and $PATH: write files and find your way around." },
+        { unitId: "LabExp4", title: "Linux Users, File Permissions, Pipes and Filters (grep and sort)", defaultOff: true,
+          blurb: "chmod, grep, sort and the pipe: decide who may read your data, then search it." },
+        { unitId: "LabExp5", title: "Installing and Configuring Bioinformatics Software", defaultOff: true,
+          blurb: "wget, conda, Bioconda and SeqKit: install a real bioinformatics tool and use it on your sequences." },
       ],
     },
   ],

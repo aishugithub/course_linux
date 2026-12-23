@@ -57,7 +57,7 @@ export function Report({ r }) {
           {p.commands.map((c, j) => (
             <div key={j} style={{ display: "flex", gap: 10, alignItems: "baseline", fontSize: 14, padding: "3px 0", borderTop: j ? `1px dashed ${T.border}` : "none" }}>
               <span style={{ width: 18, color: c.run ? T.green : T.red, fontWeight: 700 }}>{c.run ? "✓" : "✗"}</span>
-              <code style={{ fontFamily: CODE_FONT, minWidth: 220, color: T.text }}>{c.command}{c.shows && <span style={{ color: T.muted }}>{"  → " + c.shows.replace(/\*/g, "…")}</span>}</code>
+              <code style={{ fontFamily: CODE_FONT, minWidth: "min(220px, 55%)", maxWidth: "75%", overflowWrap: "anywhere", color: T.text }}>{c.command}{c.shows && <span style={{ color: T.muted }}>{"  → " + c.shows.replace(/\*/g, "…")}</span>}</code>
               <span style={{ color: c.run ? T.slate : T.red, fontFamily: c.run ? CODE_FONT : "inherit", fontSize: 13, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", flex: 1, minWidth: 0 }}>
                 {c.run ? (c.run.line !== c.command ? `you typed: ${c.run.line}  →  ` : "→  ") + (c.run.out.find((o) => o.trim()) || "(no output)") : c.shows ? "this result is not in your log" : "not found in your log"}
               </span>

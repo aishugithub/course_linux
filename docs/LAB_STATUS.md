@@ -1,7 +1,7 @@
 # Foothold Linux lab: status
 
-Updated 2026-12-23. **Experiment 1: look approved by the professor (2026-12-17). Experiment 2: built, waiting for her
-review.** Experiments 3-10 follow after it, in small batches. No backend yet (demo mode).
+Updated 2026-12-23. **Experiment 1: look approved by the professor (2026-12-17). Experiment 2: approved
+(2026-12-23). Experiments 3, 4 and 5: built, waiting for her review.** Experiments 6-10 follow, in small batches. No backend yet (demo mode).
 GitHub: `aishugithub/course_linux` (public). Every push to `main` builds and publishes the site through
 `.github/workflows/deploy.yml` to https://aishugithub.github.io/course_linux/.
 
@@ -39,11 +39,33 @@ GitHub: `aishugithub/course_linux` (public). Every push to `main` builds and pub
     several times (if / case) needs every one of those results. A script that ran but printed other wording is
     shown as "differs", not done;
   - making files (`cat > file`, nano, vi, emacs) is shown as "file", not as a retry.
+- `LabExp3`, `LabExp4`, `LabExp5` (2026-12-23): 6 Claude-drafted questions and 3 sample logs each. New rules:
+  - Exp 3: `vi notes.txt`, `emacs -nw primer.fasta` and `man ls` are checked as commands (they stand in the manual as
+    notes; `export_programs.py` now takes them). The checker skips what a full-screen program draws, so the
+    file must be shown with `cat`. vim counts as vi; nano does not count for the vi or Emacs program.
+  - `cat` or `grep` that shows nothing is a retry, not done.
+  - Exp 4: `cat /etc/shadow` is done when it answers "Permission denied" (`refused` in `expRules.js`). `chmod +x` counts
+    as `u+x`; `chmod` numbers must match. Own search words count when they find something. `./hello.sh` must be run
+    directly, not with bash. `sort -k2 -n` = `-nk2` = `-k 2 -n`; `cut -d: -f1` = `cut -d ':' -f 1`.
+  - Exp 5: prompts with `(base)` are read; `source .../activate` once is enough for the later programs; `-q`, `-y` and
+    `> install.log` may be left out; an installer that says the folder already exists counts.
+  - Typing fixes are counted on command lines only (progress bars also send backspaces).
 - Java wording replaced in Certificate, Teachers and Admin.gs. **Open: the credit line in `LICENSE.md`** still says
   "Foothold Java course by Aishwarya S." (the professor gives the wording). `Dashboard.jsx` keeps a Java hint for
   a lesson 1.6 this course does not have, so it is never shown.
 
-## Tested (2026-12-23)
+## Tested (2026-12-23), Experiments 3-5
+
+- Nine logs recorded in WSL: vi, vim, nano, Emacs 30.2 (unpacked in /tmp for the recording, not installed) and man
+  really opened; Miniforge, Bioconda and SeqKit really downloaded and installed by three throwaway users.
+- `test_logcheck.mjs` passes on them; `test_cmdtest.mjs`: 187 cases. `npx vite build` clean.
+- Clicked through in the preview pane: all nine samples, one command test with a teacher decision (Exp 4), marks,
+  and the log and marks pages of Experiments 1-5 at phone width (two pages were too wide: fixed).
+- The signed download links wget prints are cut out of the sample logs (`drive_session.py`).
+- To record Exp 3 again, Emacs must be there: as a command in WSL, or unpacked with a starter script `/tmp/fh_emacs/run`
+  (WSL empties /tmp when it restarts, so unpack and record in one `wsl.exe` call).
+
+## Tested (2026-12-23), Experiment 2
 
 - Exp 2 logs and two script recordings (Exp 6 with nano, a syntax error and own script name; Exp 7 with both
   branches), all recorded in WSL. This found and fixed a replay bug: a command that exactly filled the window's
@@ -77,8 +99,8 @@ GitHub: `aishugithub/course_linux` (public). Every push to `main` builds and pub
 - Sign-off (suggested: a weekly class sheet per experiment that she signs).
 - Whether the mini-project / model exam count.
 - One marked attempt + unlimited practice for the test: OK?
-- Experiment 2: the 6 questions, and the matching rules above (in particular "differs" for scripts whose wording
-  the student changed).
+- Experiments 3-5: the 18 questions, and the rules above (in particular: nano not counted for vi or Emacs).
+- "differs" for scripts whose wording the student changed: matters from Experiment 6 on.
 - The credit line in `LICENSE.md`.
 - The 6 Exp 1 questions and their accepted / wrong answers (`src/lab/cmdtest.js`).
 
@@ -89,8 +111,7 @@ GitHub: `aishugithub/course_linux` (public). Every push to `main` builds and pub
 1. The backend: upload the log file to her Drive (a log can exceed a Sheet cell),
    store test answers + log summary in LabEvents / a LabMarks tab, verdict list in the Sheet, roster with each
    student's Cloud Shell user name, lab day per experiment per class in the admin console.
-2. Experiments 3–10, after her approval of Experiment 2. Known gaps: Exp 4's `cat /etc/shadow` is meant to fail
-   (Permission denied), so the checker needs an "error expected" rule; Exp 3's editors are full-screen, so only
-   the `cat` after them can be checked; Exp 5's downloads need a WSL recording with network.
+2. Experiments 6–10, after her approval of 3–5. Exp 6 and 7 have test recordings in `tools/logs/fixtures` only;
+   their samples for the page still have to be recorded (`make_sample_logs.sh` sends them to fixtures now).
 3. Known limits: a log is a text file and can be edited by hand; the checker shows what it sees (user, date,
    timing) but cannot prove it. Pasted-line detection depends on bash's highlight.

@@ -1,0 +1,233 @@
+Script started on 2026-12-23 14:54:37+05:30 [TERM="xterm-256color" TTY="/dev/pts/2" COLUMNS="100" LINES="30"]
+[?2004h]0;priya_s@cloudshell: ~[01;32mpriya_s@cloudshell[00m:[01;34m~[00m[01;33m[00m$ cd ~/biolab
+[?2004l[?2004h]0;priya_s@cloudshell: ~/biolab[01;32mpriya_s@cloudshell[00m:[01;34m~/biolab[00m[01;33m[00m$ vi notes.txt
+[?2004l[?1006;1000h[?1002h[?1049h[22;0;0t[>4;2m[?1h=[?2004h[?1004h[1;30r[?12h[?12l[22;2t[22;1t[27m[23m[29m[m[H[2J[?25l[30;1H"notes.txt" 0L, 0B[2;1H▽[6n[2;1H  [3;1HPzz\[0%m[6n[3;1H           [1;1H[>c]10;?]11;?[2;1H[94m~                                                                                                   [3;1H~                                                                                                   [4;1H~                                                                                                   [5;1H~                                                                                                   [6;1H~                                                                                                   [7;1H~                                                                                                   [8;1H~                                                                                                   [9;1H~                                                                                                   [10;1H~                                                                                                   [11;1H~                                                                                                   [12;1H~                                                                                                   [13;1H~                                                                                                   [14;1H~                                                                                                   [15;1H~                                                                                                   [16;1H~                                                                                                   [17;1H~                                                                                                   [18;1H~                                                                                                   [19;1H~                                                                                                   [20;1H~                                                                                                   [21;1H~                                                                                                   [22;1H~                                                                                                   [23;1H~                                                                                                   [24;1H~                                                                                                   [25;1H~                                                                                                   [26;1H~                                                                                                   [27;1H~                                                                                                   [28;1H~                                                                                                   [29;1H~                                                                                                   [m[30;83H0,0-1[9CAll[1;1H[?25h[?4m[?25l[30;73Hi[1;1H[30;73H [1;1H[30;1H[1m-- INSERT --[m[30;13H[K[30;83H0,1[11CAll[1;1H[?25h[?25lL[30;83H1,2[1;2H[?25h[?25li[30;85H3[1;3H[?25h[?25ln[30;85H4[1;4H[?25h[?25lu[30;85H5[1;5H[?25h[?25lx[30;85H6[1;6H[?25h[?25l[30;85H7[1;7H[?25h[?25ll[30;85H8[1;8H[?25h[?25la[30;85H9[1;9H[?25h[?25lb[30;85H10[1;10H[?25h[?25l[30;86H1[1;11H[?25h[?25ln[30;86H2[1;12H[?25h[?25lo[30;86H3[1;13H[?25h[?25lt[30;86H4[1;14H[?25h[?25ls[30;86H5[1;15H[?25h[?25le[30;86H6[1;16H[?25h[?25l[1;15H[K[30;86H5[1;15H[?25h[?25l[1;14H[K[30;86H4[1;14H[?25h[?25le[30;86H5[1;15H[?25h[?25ls[30;86H6[1;16H[?25h[?25l[2;1H[K[30;83H2,1 [2;1H[?25h[?25lv[30;85H2[2;2H[?25h[?25li[30;85H3[2;3H[?25h[?25l[30;85H4[2;4H[?25h[?25lh[30;85H5[2;5H[?25h[?25la[30;85H6[2;6H[?25h[?25ls[30;85H7[2;7H[?25h[?25l[30;85H8[2;8H[?25h[?25lt[30;85H9[2;9H[?25h[?25lw[30;85H10[2;10H[?25h[?25lo[30;86H1[2;11H[?25h[?25l[30;86H2[2;12H[?25h[?25lm[30;86H3[2;13H[?25h[?25lo[30;86H4[2;14H[?25h[?25ld[30;86H5[2;15H[?25h[?25le[30;86H6[2;16H[?25h[?25ls[30;86H7[2;17H[?25h[?25l:[30;86H8[2;18H[?25h[?25l[30;86H9[2;19H[?25h[?25lc[30;85H20[2;20H[?25h[?25lo[30;86H1[2;21H[?25h[?25lm[30;86H2[2;22H[?25h[?25lm[30;86H3[2;23H[?25h[?25la[30;86H4[2;24H[?25h[?25ln[30;86H5[2;25H[?25h[?25ld[30;86H6[2;26H[?25h[?25l[30;86H7[2;27H[?25h[?25la[30;86H8[2;28H[?25h[?25ln[30;86H9[2;29H[?25h[?25ld[30;85H30[2;30H[?25h[?25l[30;86H1[2;31H[?25h[?25li[30;86H2[2;32H[?25h[?25ln[30;86H3[2;33H[?25h[?25ls[30;86H4[2;34H[?25h[?25le[30;86H5[2;35H[?25h[?25lr[30;86H6[2;36H[?25h[?25lt[30;86H7[2;37H[?25h[?25l[3;1H[K[30;83H3,1 [3;1H[?25h[?25lS[30;85H2[3;2H[?25h[?25la[30;85H3[3;3H[?25h[?25lv[30;85H4[3;4H[?25h[?25le[30;85H5[3;5H[?25h[?25l[30;85H6[3;6H[?25h[?25la[30;85H7[3;7H[?25h[?25ln[30;85H8[3;8H[?25h[?25ld[30;85H9[3;9H[?25h[?25l[30;85H10[3;10H[?25h[?25lq[30;86H1[3;11H[?25h[?25lu[30;86H2[3;12H[?25h[?25li[30;86H3[3;13H[?25h[?25lt[30;86H4[3;14H[?25h[?25l[30;86H5[3;15H[?25h[?25lw[30;86H6[3;16H[?25h[?25li[30;86H7[3;17H[?25h[?25lt[30;86H8[3;18H[?25h[?25lh[30;86H9[3;19H[?25h[?25l[30;85H20[3;20H[?25h[?25l:[30;86H1[3;21H[?25h[?25lw[30;86H2[3;22H[?25h[?25lq[30;86H3[3;23H[?25h[30;1H[K[3;22H[?25l[30;73H^[[3;22H[30;73H  [3;23H[30;83H3,22[10CAll[3;22H[?25h[?25l[30;73H:[3;22H[30;73H[K[30;1H:[?25hwq[?25l[?1006;1000l[?1002l[?2004l[>4;m"notes.txt" 3L, 76B written[23;2t[23;1t
+[?1004l[?2004l[?1l>[?1049l[23;0;0t[?25h[>4;m[?2004h]0;priya_s@cloudshell: ~/biolab[01;32mpriya_s@cloudshell[00m:[01;34m~/biolab[00m[01;33m[00m$ cat notes.txt
+[?2004lLinux lab notes
+vi has two modes: command and insert
+Save and quit with :wq
+[?2004h]0;priya_s@cloudshell: ~/biolab[01;32mpriya_s@cloudshell[00m:[01;34m~/biolab[00m[01;33m[00m$ emacs -nw primer.fasta
+[?2004l[?1049h[22;0;0t[?12;25h[?1h=[H[2J[30d[K[?1l>[?12l[?25h[?1049l[23;0;0t[39;49m[?1049h[22;0;0t[?12;25h[?1h=[>0c[H[2J[30d[K[H[?25l[7mFile Edit Options Buffers Tools Lisp-Interaction Help                                               [0m[39;49m[27m
+[A
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[30m[48;5;250m-UUU:---  F1  [39;49m[1m[30m[48;5;250m*scratch*   [0m[39;49m[30m[48;5;250m   All   L1     (Lisp Interaction ElDoc) ---------------------------------[39;49m
+[A[2d[?12l[?25h[?12;25h[?2004h[?1004h[30d[?25lFor information about GNU Emacs and the GNU system, type [38;5;18m[48;5;255mC-h C-a[39;49m.[H
+[?12l[?25h[?12;25h[30d[?25l(New file)[K[H
+[?12l[?25h[?12;25h[30d[K[H[?25l[7mFile Edit Options Buffers Tools Help                                                                [0m[39;49m[27m
+[A
+>[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[30m[48;5;250m-UUU:**-  F1  [39;49m[1m[30m[48;5;250mprimer.fasta[0m[39;49m[30m[48;5;250m   All   L1     (Fundamental) --------------------------------------------[39;49m
+[A[2;2H[?12l[?25h[?12;25h[?25lp[?12l[?25h[?12;25h[?25lr[?12l[?25h[?12;25h[?25li[?12l[?25h[?12;25h[?25lm[?12l[?25h[?12;25h[?25le[?12l[?25h[?12;25h[?25lr[?12l[?25h[?12;25h[?25l1[?12l[?25h[?12;25h[C[?25lf[?12l[?25h[?12;25h[?25lo[?12l[?25h[?12;25h[?25lr[?12l[?25h[?12;25h[?25lw[?12l[?25h[?12;25h[?25la[?12l[?25h[?12;25h[?25lr[?12l[?25h[?12;25h[?25ld[?12l[?25h[?12;25h[C[?25lp[?12l[?25h[?12;25h[?25lr[?12l[?25h[?12;25h[?25li[?12l[?25h[?12;25h[?25lm[?12l[?25h[?12;25h[?25le[?12l[?25h[?12;25h[?25lr[?12l[?25h[?12;25h[29;37H[?25l[30m[48;5;250m2[39;49m[H
+
+[?12l[?25h[?12;25h[?25lA[?12l[?25h[?12;25h[?25lT[?12l[?25h[?12;25h[?25lG[?12l[?25h[?12;25h[?25lC[?12l[?25h[?12;25h[?25lG[?12l[?25h[?12;25h[?25lT[?12l[?25h[?12;25h[?25lA[?12l[?25h[?12;25h[?25lC[?12l[?25h[?12;25h[?25lG[?12l[?25h[?12;25h[?25lT[?12l[?25h[?12;25h[29;37H[?25l[30m[48;5;250m3[39;49m[4;1H[?12l[?25h[?12;25h[30d[?25lSaving file /home/priya_s/biolab/primer.fasta...[4;1H[?12l[?25h[?12;25h[30d[?25lWrote /home/priya_s/biolab/primer.fasta[K[4;1H[?12l[?25h[?12;25h[29;6H[?25l[30m[48;5;250m--[39;49m[4;1H[?12l[?25h[?12;25h[30d[K[4d[30d[K[?1004l[?2004l[?1l>[?12l[?25h[?1049l[23;0;0t[39;49m[?2004h]0;priya_s@cloudshell: ~/biolab[01;32mpriya_s@cloudshell[00m:[01;34m~/biolab[00m[01;33m[00m$ cat primer.fatsa
+[?2004lcat: primer.fatsa: No such file or directory
+[?2004h]0;priya_s@cloudshell: ~/biolab[01;32mpriya_s@cloudshell[00m:[01;34m~/biolab[00m[01;33m[00m$ cat primer.fasta
+[?2004l>primer1 forward primer
+ATGCGTACGT
+[?2004h]0;priya_s@cloudshell: ~/biolab[01;32mpriya_s@cloudshell[00m:[01;34m~/biolab[00m[01;33m[00m$ man ls
+[?2004l[?1049h[22;0;0t[30;1H[?1h=[4mLS[24m(1)                                 General Commands Manual                                 [4mLS[24m(1)[m
+[m
+[1mNAME[0m[m
+       ls - List directory contents.  Ignore files and directories starting with a '.' by default[m
+[m
+[1mSYNOPSIS[0m[m
+       [1mls  [22m[[1m--help[22m]  [[1m--format[22m]  [[1m-C [22m] [[1m-l[22m|[1m--long[22m] [[1m-x [22m] [[1m-T[22m|[1m--tabsize[22m] [[1m-m [22m] [[1m--zero[22m] [[1m-D[22m|[1m--dired[22m][m
+       [[1m--hyperlink[22m] [[1m-1 [22m] [[1m-o [22m]  [[1m-g  [22m]  [[1m-n[22m|[1m--numeric-uid-gid[22m]  [[1m--quoting-style[22m]  [[1m-N[22m|[1m--literal[22m][m
+       [[1m-b[22m|[1m--escape[22m]  [[1m-Q[22m|[1m--quote-name[22m]  [[1m-q[22m|[1m--hide-control-chars[22m]  [[1m--show-control-chars[22m] [[1m--time[22m][m
+       [[1m-c [22m] [[1m-u [22m] [[1m--hide[22m] [[1m-I[22m|[1m--ignore[22m] [[1m-B[22m|[1m--ignore-backups[22m] [[1m--sort[22m] [[1m-S [22m] [[1m-t [22m] [[1m-v  [22m]  [[1m-X  [22m][m
+       [[1m-U  [22m] [[1m-L[22m|[1m--dereference[22m] [[1m--dereference-command-line-symlink-to-dir[22m] [[1m-H[22m|[1m--dereference-com‐[0m[m
+       [1mmand-line[22m] [[1m-G[22m|[1m--no-group[22m] [[1m--author[22m] [[1m-a[22m|[1m--all[22m] [[1m-A[22m|[1m--almost-all[22m]  [[1m-f  [22m]  [[1m-d[22m|[1m--directory[22m][m
+       [[1m-h[22m|[1m--human-readable[22m]  [[1m-k[22m|[1m--kibibytes[22m]  [[1m--si[22m]  [[1m--block-size[22m]  [[1m-i[22m|[1m--inode[22m] [[1m-r[22m|[1m--reverse[22m][m
+       [[1m-R[22m|[1m--recursive[22m]  [[1m-w[22m|[1m--width[22m]  [[1m-s[22m|[1m--size[22m]  [[1m--color[22m]  [[1m--indicator-style[22m]  [[1m-F[22m|[1m--classify[22m][m
+       [[1m--file-type[22m]  [[1m-p [22m] [[1m--time-style[22m] [[1m--full-time[22m] [[1m-Z[22m|[1m--context[22m] [[1m--group-directories-first[22m][m
+       [[1m-V[22m|[1m--version[22m] [[4mpaths[24m][m
+[m
+[1mDESCRIPTION[0m[m
+       List directory contents.  Ignore files and directories starting with a '.' by default[m
+[m
+[1mOPTIONS[0m[m
+       [1m--help [22mPrint help information.[m
+[m
+       [1m--format[0m[m
+              Set the display format.[m
+[m
+       [1m-C     [22mDisplay the files in columns.[m
+[m
+       [1m-l[22m, [1m--long[0m[m
+[7m Manual page ls(1) line 1 (press h for help or q to quit)[27m[K[K/[Kss[Koo[Krr[Ktt[K[1;1H[K[4mLS[24m(1)                                 General Commands Manual                                 [4mLS[24m(1)[m
+[2;1H[K[m
+[3;1H[K[1mNAME[0m[m
+[4;1H[K       ls - List directory contents.  Ignore files and directories starting with a '.' by default[m
+[5;1H[K[m
+[6;1H[K[1mSYNOPSIS[0m[m
+[7;1H[K       [1mls  [22m[[1m--help[22m]  [[1m--format[22m]  [[1m-C [22m] [[1m-l[22m|[1m--long[22m] [[1m-x [22m] [[1m-T[22m|[1m--tabsize[22m] [[1m-m [22m] [[1m--zero[22m] [[1m-D[22m|[1m--dired[22m][m
+[8;1H[K       [[1m--hyperlink[22m] [[1m-1 [22m] [[1m-o [22m]  [[1m-g  [22m]  [[1m-n[22m|[1m--numeric-uid-gid[22m]  [[1m--quoting-style[22m]  [[1m-N[22m|[1m--literal[22m][m
+[9;1H[K       [[1m-b[22m|[1m--escape[22m]  [[1m-Q[22m|[1m--quote-name[22m]  [[1m-q[22m|[1m--hide-control-chars[22m]  [[1m--show-control-chars[22m] [[1m--time[22m][m
+[10;1H[K       [[1m-c [22m] [[1m-u [22m] [[1m--hide[22m] [[1m-I[22m|[1m--ignore[22m] [[1m-B[22m|[1m--ignore-backups[22m] [[1m--sort[22m] [[1m-S [22m] [[1m-t [22m] [[1m-v  [22m]  [[1m-X  [22m][m
+[11;1H[K       [[1m-U  [22m] [[1m-L[22m|[1m--dereference[22m] [[1m--dereference-command-line-symlink-to-dir[22m] [[1m-H[22m|[1m--dereference-com‐[0m[m
+[12;1H[K       [1mmand-line[22m] [[1m-G[22m|[1m--no-group[22m] [[1m--author[22m] [[1m-a[22m|[1m--all[22m] [[1m-A[22m|[1m--almost-all[22m]  [[1m-f  [22m]  [[1m-d[22m|[1m--directory[22m][m
+[13;1H[K       [[1m-h[22m|[1m--human-readable[22m]  [[1m-k[22m|[1m--kibibytes[22m]  [[1m--si[22m]  [[1m--block-size[22m]  [[1m-i[22m|[1m--inode[22m] [[1m-r[22m|[1m--reverse[22m][m
+[14;1H[K       [[1m-R[22m|[1m--recursive[22m]  [[1m-w[22m|[1m--width[22m]  [[1m-s[22m|[1m--size[22m]  [[1m--color[22m]  [[1m--indicator-style[22m]  [[1m-F[22m|[1m--classify[22m][m
+[15;1H[K       [[1m--file-type[22m]  [[1m-p [22m] [[1m--time-style[22m] [[1m--full-time[22m] [[1m-Z[22m|[1m--context[22m] [[1m--group-directories-first[22m][m
+[16;1H[K       [[1m-V[22m|[1m--version[22m] [[4mpaths[24m][m
+[17;1H[K[m
+[18;1H[K[1mDESCRIPTION[0m[m
+[19;1H[K       List directory contents.  Ignore files and directories starting with a '.' by default[m
+[20;1H[K[m
+[21;1H[K[1mOPTIONS[0m[m
+[22;1H[K       [1m--help [22mPrint help information.[m
+[23;1H[K[m
+[24;1H[K       [1m--format[0m[m
+[25;1H[K              Set the display format.[m
+[26;1H[K[m
+[27;1H[K       [1m-C     [22mDisplay the files in columns.[m
+[28;1H[K[m
+[29;1H[K       [1m-l[22m, [1m--long[0m[m
+[30;1H[1;1H[K[4mLS[24m(1)                                 General Commands Manual                                 [4mLS[24m(1)[m
+[2;1H[K[m
+[3;1H[K[1mNAME[0m[m
+[4;1H[K       ls - List directory contents.  Ignore files and directories starting with a '.' by default[m
+[5;1H[K[m
+[6;1H[K[1mSYNOPSIS[0m[m
+[7;1H[K       [1mls  [22m[[1m--help[22m]  [[1m--format[22m]  [[1m-C [22m] [[1m-l[22m|[1m--long[22m] [[1m-x [22m] [[1m-T[22m|[1m--tabsize[22m] [[1m-m [22m] [[1m--zero[22m] [[1m-D[22m|[1m--dired[22m][m
+[8;1H[K       [[1m--hyperlink[22m] [[1m-1 [22m] [[1m-o [22m]  [[1m-g  [22m]  [[1m-n[22m|[1m--numeric-uid-gid[22m]  [[1m--quoting-style[22m]  [[1m-N[22m|[1m--literal[22m][m
+[9;1H[K       [[1m-b[22m|[1m--escape[22m]  [[1m-Q[22m|[1m--quote-name[22m]  [[1m-q[22m|[1m--hide-control-chars[22m]  [[1m--show-control-chars[22m] [[1m--time[22m][m
+[10;1H[K       [[1m-c [22m] [[1m-u [22m] [[1m--hide[22m] [[1m-I[22m|[1m--ignore[22m] [[1m-B[22m|[1m--ignore-backups[22m] [[1m--[7msort[27m[1m[22m[1m[22m] [[1m-S [22m] [[1m-t [22m] [[1m-v  [22m]  [[1m-X  [22m][m
+[11;1H[K       [[1m-U  [22m] [[1m-L[22m|[1m--dereference[22m] [[1m--dereference-command-line-symlink-to-dir[22m] [[1m-H[22m|[1m--dereference-com‐[0m[m
+[12;1H[K       [1mmand-line[22m] [[1m-G[22m|[1m--no-group[22m] [[1m--author[22m] [[1m-a[22m|[1m--all[22m] [[1m-A[22m|[1m--almost-all[22m]  [[1m-f  [22m]  [[1m-d[22m|[1m--directory[22m][m
+[13;1H[K       [[1m-h[22m|[1m--human-readable[22m]  [[1m-k[22m|[1m--kibibytes[22m]  [[1m--si[22m]  [[1m--block-size[22m]  [[1m-i[22m|[1m--inode[22m] [[1m-r[22m|[1m--reverse[22m][m
+[14;1H[K       [[1m-R[22m|[1m--recursive[22m]  [[1m-w[22m|[1m--width[22m]  [[1m-s[22m|[1m--size[22m]  [[1m--color[22m]  [[1m--indicator-style[22m]  [[1m-F[22m|[1m--classify[22m][m
+[15;1H[K       [[1m--file-type[22m]  [[1m-p [22m] [[1m--time-style[22m] [[1m--full-time[22m] [[1m-Z[22m|[1m--context[22m] [[1m--group-directories-first[22m][m
+[16;1H[K       [[1m-V[22m|[1m--version[22m] [[4mpaths[24m][m
+[17;1H[K[m
+[18;1H[K[1mDESCRIPTION[0m[m
+[19;1H[K       List directory contents.  Ignore files and directories starting with a '.' by default[m
+[20;1H[K[m
+[21;1H[K[1mOPTIONS[0m[m
+[22;1H[K       [1m--help [22mPrint help information.[m
+[23;1H[K[m
+[24;1H[K       [1m--format[0m[m
+[25;1H[K              Set the display format.[m
+[26;1H[K[m
+[27;1H[K       [1m-C     [22mDisplay the files in columns.[m
+[28;1H[K[m
+[29;1H[K       [1m-l[22m, [1m--long[0m[m
+[30;1H              Display detailed information.[m
+[m
+       [1m-x     [22mList entries in rows instead of in columns.[m
+[m
+       [1m-T[22m, [1m--tabsize [4m[22m<COLS>[0m[m
+              Assume tab stops at each COLS instead of 8[m
+[m
+       [1m-m     [22mList entries separated by commas.[m
+[m
+[7m Manual page ls(1) line 10 (press h for help or q to quit)[27m[K[K/[K...skipping...
+              (the  'ctime' in the inode) instead of the modification time. When explicitly [7msort[27ming[m
+              by time (--[7msort[27m=time or -t) or when not using a long listing format,  [7msort[27m  according[m
+              to the status change time.[m
+[m
+       [1m-u     [22mIf the long listing format (e.g., -l, -o) is being used, print the status access time[m
+              instead of the modification time. When explicitly [7msort[27ming by time (--[7msort[27m=time or -t)[m
+              or when not using a long listing format, [7msort[27m according to the access time.[m
+[m
+       [1m--hide [4m[22m<PATTERN>[0m[m
+              do not list implied entries matching shell PATTERN (overridden by -a or -A)[m
+[m
+       [1m-I[22m, [1m--ignore [4m[22m<PATTERN>[0m[m
+              do not list implied entries matching shell PATTERN[m
+[m
+       [1m-B[22m, [1m--ignore-backups[0m[m
+              Ignore entries which end with ~.[m
+[m
+       [1m--[7msort[27m[1m[22m=[4m<field>[0m[m
+              [7mSort[27m by `<field>`: name, none (-U), time (-t), size (-S), extension (-X) or width[m
+[m
+              [4mPossible[24m [4mvalues:[0m[m
+[m
+                     • name[m
+[m
+                     • none[m
+[m
+                     • time[m
+[m
+                     • size[m
+[7m Manual page ls(1) line 107 (press h for help or q to quit)[27m[K[K[?1l>[?1049l[23;0;0t[?2004h]0;priya_s@cloudshell: ~/biolab[01;32mpriya_s@cloudshell[00m:[01;34m~/biolab[00m[01;33m[00m$ whatis mkdri
+[?2004lmkdri: nothing appropriate.
+[?2004h]0;priya_s@cloudshell: ~/biolab[01;32mpriya_s@cloudshell[00m:[01;34m~/biolab[00m[01;33m[00m$ whatis mkdir
+[?2004lmkdir (1)            - Create the given DIRECTORY(ies) if they do not exist
+[?2004h]0;priya_s@cloudshell: ~/biolab[01;32mpriya_s@cloudshell[00m:[01;34m~/biolab[00m[01;33m[00m$ whatis grep
+[?2004lgrep (1)             - print lines that match patterns
+[?2004h]0;priya_s@cloudshell: ~/biolab[01;32mpriya_s@cloudshell[00m:[01;34m~/biolab[00m[01;33m[00m$ ls --help | grep reverse
+[?2004l  -r, --[01;31m[Kreverse[m[K
+          Reverse whatever the sorting method is e.g., list files in [01;31m[Kreverse[m[K
+[?2004h]0;priya_s@cloudshell: ~/biolab[01;32mpriya_s@cloudshell[00m:[01;34m~/biolab[00m[01;33m[00m$ cd /
+[?2004l[?2004h]0;priya_s@cloudshell: /[01;32mpriya_s@cloudshell[00m:[01;34m/[00m[01;33m[00m$ pwd
+[?2004l/
+[?2004h]0;priya_s@cloudshell: /[01;32mpriya_s@cloudshell[00m:[01;34m/[00m[01;33m[00m$ cd ~/biolab/dna
+[?2004l[?2004h]0;priya_s@cloudshell: ~/biolab/dna[01;32mpriya_s@cloudshell[00m:[01;34m~/biolab/dna[00m[01;33m[00m$ pwd
+[?2004l/home/priya_s/biolab/dna
+[?2004h]0;priya_s@cloudshell: ~/biolab/dna[01;32mpriya_s@cloudshell[00m:[01;34m~/biolab/dna[00m[01;33m[00m$ cd ../results
+[?2004l[?2004h]0;priya_s@cloudshell: ~/biolab/results[01;32mpriya_s@cloudshell[00m:[01;34m~/biolab/results[00m[01;33m[00m$ pwd
+[?2004l/home/priya_s/biolab/results
+[?2004h]0;priya_s@cloudshell: ~/biolab/results[01;32mpriya_s@cloudshell[00m:[01;34m~/biolab/results[00m[01;33m[00m$ echo $HOME
+[?2004l/home/priya_s
+[?2004h]0;priya_s@cloudshell: ~/biolab/results[01;32mpriya_s@cloudshell[00m:[01;34m~/biolab/results[00m[01;33m[00m$ echo $USER
+[?2004lpriya_s
+[?2004h]0;priya_s@cloudshell: ~/biolab/results[01;32mpriya_s@cloudshell[00m:[01;34m~/biolab/results[00m[01;33m[00m$ echo $PATH
+[?2004l/usr/local/bin:/usr/bin:/bin
+[?2004h]0;priya_s@cloudshell: ~/biolab/results[01;32mpriya_s@cloudshell[00m:[01;34m~/biolab/results[00m[01;33m[00m$ exit
+[?2004lexit
+
+Script done on 2026-12-23 14:55:19+05:30 [COMMAND_EXIT_CODE="0"]

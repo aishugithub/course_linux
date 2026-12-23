@@ -1,0 +1,40 @@
+Script started on 2026-12-23 14:55:26+05:30 [TERM="xterm-256color" TTY="/dev/pts/4" COLUMNS="80" LINES="30"]
+[?2004h]0;arun_k@cloudshell: ~[01;32marun_k@cloudshell[00m:[01;34m~[00m[01;33m[00m$ whoami
+[?2004larun_k
+[?2004h]0;arun_k@cloudshell: ~[01;32marun_k@cloudshell[00m:[01;34m~[00m[01;33m[00m$ grep "^root:" /etc/passwd
+[?2004l[01;31m[Kroot:[m[Kx:0:0:root:/root:/bin/bash
+[?2004h]0;arun_k@cloudshell: ~[01;32marun_k@cloudshell[00m:[01;34m~[00m[01;33m[00m$ cut -f1 /etc/passwd | head -n 3
+[?2004lroot:x:0:0:root:/root:/bin/bash
+daemon:x:1:1:daemon:/usr/sbin:/usr/sbin/nologin
+bin:x:2:2:bin:/bin:/usr/sbin/nologin
+[?2004h]0;arun_k@cloudshell: ~[01;32marun_k@cloudshell[00m:[01;34m~[00m[01;33m[00m$ cat /etc/shadow
+[?2004lcat: /etc/shadow: Permission denied
+[?2004h]0;arun_k@cloudshell: ~[01;32marun_k@cloudshell[00m:[01;34m~[00m[01;33m[00m$ cd biolab
+[?2004l[?2004h]0;arun_k@cloudshell: ~/biolab[01;32marun_k@cloudshell[00m:[01;34m~/biolab[00m[01;33m[00m$ ls -l patients.txt
+[?2004l-rw-rw-r-- 1 arun_k arun_k 90 Dec 23 14:55 patients.txt
+[?2004h]0;arun_k@cloudshell: ~/biolab[01;32marun_k@cloudshell[00m:[01;34m~/biolab[00m[01;33m[00m$ echo 'echo "Hello from a script"' > hello.sh
+[?2004l[?2004h]0;arun_k@cloudshell: ~/biolab[01;32marun_k@cloudshell[00m:[01;34m~/biolab[00m[01;33m[00m$ chmod u+x hello.sh
+[?2004l[?2004h]0;arun_k@cloudshell: ~/biolab[01;32marun_k@cloudshell[00m:[01;34m~/biolab[00m[01;33m[00m$ ls -l hello.sh
+[?2004l-rwxrw-r-- 1 arun_k arun_k 27 Dec 23 14:55 [0m[01;32mhello.sh[0m
+[?2004h]0;arun_k@cloudshell: ~/biolab[01;32marun_k@cloudshell[00m:[01;34m~/biolab[00m[01;33m[00m$ ./hello.sh
+[?2004lHello from a script
+[?2004h]0;arun_k@cloudshell: ~/biolab[01;32marun_k@cloudshell[00m:[01;34m~/biolab[00m[01;33m[00m$ chmod 660 patients.txt
+[?2004l[?2004h]0;arun_k@cloudshell: ~/biolab[01;32marun_k@cloudshell[00m:[01;34m~/biolab[00m[01;33m[00m$ ls -l patients.txt
+[?2004l-rw-rw---- 1 arun_k arun_k 90 Dec 23 14:55 patients.txt
+[?2004h]0;arun_k@cloudshell: ~/biolab[01;32marun_k@cloudshell[00m:[01;34m~/biolab[00m[01;33m[00m$ grep "0+" patients.txt
+[?2004l[?2004h]0;arun_k@cloudshell: ~/biolab[01;32marun_k@cloudshell[00m:[01;34m~/biolab[00m[01;33m[00m$ grep "O+" patients.txt
+[?2004lRavi 45 [01;31m[KO+[m[K 110
+Sara 25 [01;31m[KO+[m[K 88
+[?2004h]0;arun_k@cloudshell: ~/biolab[01;32marun_k@cloudshell[00m:[01;34m~/biolab[00m[01;33m[00m$ grep -i "ravi" patients.txt
+[?2004l[01;31m[KRavi[m[K 45 O+ 110
+[?2004h]0;arun_k@cloudshell: ~/biolab[01;32marun_k@cloudshell[00m:[01;34m~/biolab[00m[01;33m[00m$ sort patients.txt
+[?2004lArun 52 B+ 160
+Devi 38 B+ 130
+John 60 AB+ 210
+Meena 30 A+ 95
+Ravi 45 O+ 110
+Sara 25 O+ 88
+[?2004h]0;arun_k@cloudshell: ~/biolab[01;32marun_k@cloudshell[00m:[01;34m~/biolab[00m[01;33m[00m$ exit
+[?2004lexit
+
+Script done on 2026-12-23 14:55:58+05:30 [COMMAND_EXIT_CODE="0"]

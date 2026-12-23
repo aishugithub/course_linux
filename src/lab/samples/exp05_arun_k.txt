@@ -1,0 +1,81 @@
+Script started on 2026-12-23 14:56:15+05:30 [TERM="xterm-256color" TTY="/dev/pts/2" COLUMNS="80" LINES="30"]
+[?2004h]0;arun_k@cloudshell: ~[01;32marun_k@cloudshell[00m:[01;34m~[00m[01;33m[00m$ wget -q https://github.com/conda-forge/miniforge/releases/l atest/download/Miniforge3-Linux-x86_64.sh
+[?2004l[?2004h]0;arun_k@cloudshell: ~[01;32marun_k@cloudshell[00m:[01;34m~[00m[01;33m[00m$ bash Miniforge3-Linux-x86_64.sh -b -p ~/miniforge3 > instal l.log
+[?2004l[33m[1mwarning  libmamba[m Security Warning: This transaction includes executing package scripts (pre/post-link/unlink) if present. These scripts can contain arbitrary code. Please ensure you trust the package sources.
+[?2004h]0;arun_k@cloudshell: ~[01;32marun_k@cloudshell[00m:[01;34m~[00m[01;33m[00m$ source ~/miniforge3/bin/activate
+[?2004l[?2004h(base) ]0;arun_k@cloudshell: ~[01;32marun_k@cloudshell[00m:[01;34m~[00m[01;33m[00m$ conda --version
+[?2004lconda 26.11.0
+[?2004h(base) ]0;arun_k@cloudshell: ~[01;32marun_k@cloudshell[00m:[01;34m~[00m[01;33m[00m$ conda config --add chanels bioconda
+[?2004l
+CondaValueError: Key 'chanels' is not a known sequence parameter.
+
+[?2004h(base) ]0;arun_k@cloudshell: ~[01;32marun_k@cloudshell[00m:[01;34m~[00m[01;33m[00m$ conda config --add channels bioconda
+[?2004l[?2004h(base) ]0;arun_k@cloudshell: ~[01;32marun_k@cloudshell[00m:[01;34m~[00m[01;33m[00m$ conda install seqkit
+[?2004lRetrieving notices: - \ | / - \ | / done
+Channels:
+ - bioconda
+ - conda-forge
+Platform: linux-64
+Target prefix: /home/arun_k/miniforge3
+Collecting package metadata (repodata.json): \ | / - \ | / - \ | / - \ | / - \ | / - \ | / - \ | / - \ | / - \ | / - \ | / - \ | / - \ | / - \ | / - \ | / - \ | / - \ | / - \ | / - \ | / - \ | / - \ done
+Solving environment: / - \ | / - \ | / - \ | / done
+
+## Package Plan ##
+
+  environment location: /home/arun_k/miniforge3
+
+  added / updated specs:
+    - seqkit
+
+
+The following packages will be downloaded:
+
+    package                    |            build
+    ---------------------------|-----------------
+    conda-26.11.1              |  py314h9e666f3_0         1.5 MB  conda-forge
+    seqkit-2.14.0              |       hb192632_0         6.8 MB  bioconda
+    ------------------------------------------------------------
+                                           Total:         8.3 MB
+
+The following NEW packages will be INSTALLED:
+
+  seqkit             bioconda/linux-64::seqkit-2.14.0-hb192632_0 
+
+The following packages will be UPDATED:
+
+  conda                             26.11.0-py314h9e666f3_0 --> 26.11.1-py314h9e666f3_0 
+
+
+Proceed ([y]/n)? y
+
+
+Downloading and Extracting Packages:
+seqkit-2.14.0        | 6.8 MB    |                                      |   0% 
+conda-26.11.1        | 1.5 MB    |                                      |   0% [Aseqkit-2.14.0        | 6.8 MB    |                                      |   0% 
+conda-26.11.1        | 1.5 MB    | 3                                    |   1% [A
+conda-26.11.1        | 1.5 MB    | ##6                                  |   7% [Aseqkit-2.14.0        | 6.8 MB    | #6                                   |   5% seqkit-2.14.0        | 6.8 MB    | ####3                                |  12% seqkit-2.14.0        | 6.8 MB    | #####8                               |  16% 
+conda-26.11.1        | 1.5 MB    | ###7                                 |  10% [Aseqkit-2.14.0        | 6.8 MB    | ########                             |  22% 
+conda-26.11.1        | 1.5 MB    | ####5                                |  13% [Aseqkit-2.14.0        | 6.8 MB    | #########7                           |  27% seqkit-2.14.0        | 6.8 MB    | ############3                        |  34% 
+conda-26.11.1        | 1.5 MB    | ######4                              |  18% [Aseqkit-2.14.0        | 6.8 MB    | ##############3                      |  40% 
+conda-26.11.1        | 1.5 MB    | ###########7                         |  33% [A
+conda-26.11.1        | 1.5 MB    | #############9                       |  39% [Aseqkit-2.14.0        | 6.8 MB    | ###############9                     |  44% 
+conda-26.11.1        | 1.5 MB    | ###############8                     |  44% [Aseqkit-2.14.0        | 6.8 MB    | ###################8                 |  55% seqkit-2.14.0        | 6.8 MB    | ######################3              |  62% 
+conda-26.11.1        | 1.5 MB    | ###################6                 |  55% [Aseqkit-2.14.0        | 6.8 MB    | #######################7             |  66% seqkit-2.14.0        | 6.8 MB    | #########################            |  70% 
+conda-26.11.1        | 1.5 MB    | #########################3           |  70% [Aseqkit-2.14.0        | 6.8 MB    | ###########################1         |  75% 
+conda-26.11.1        | 1.5 MB    | #############################4       |  82% [Aseqkit-2.14.0        | 6.8 MB    | ################################7    |  91% 
+conda-26.11.1        | 1.5 MB    | ################################8    |  91% [A
+conda-26.11.1        | 1.5 MB    | #################################### | 100% [Aseqkit-2.14.0        | 6.8 MB    | #################################### | 100% seqkit-2.14.0        | 6.8 MB    | #################################### | 100% seqkit-2.14.0        | 6.8 MB    | #################################### | 100% 
+conda-26.11.1        | 1.5 MB    | #################################### | 100% [A
+conda-26.11.1        | 1.5 MB    | #################################### | 100% [A                                                                               
+                                                                               [A
+Preparing transaction: \ done
+Verifying transaction: / done
+Executing transaction: \ done
+[?2004h(base) ]0;arun_k@cloudshell: ~[01;32marun_k@cloudshell[00m:[01;34m~[00m[01;33m[00m$ seqkit version
+[?2004lseqkit v2.14.0
+[?2004h(base) ]0;arun_k@cloudshell: ~[01;32marun_k@cloudshell[00m:[01;34m~[00m[01;33m[00m$ seqkit stats dna/*.fasta
+[?2004l[31m[ERRO][0m stat dna/*.fasta: no such file or directory
+[?2004h(base) ]0;arun_k@cloudshell: ~[01;32marun_k@cloudshell[00m:[01;34m~[00m[01;33m[00m$ exit
+[?2004lexit
+
+Script done on 2026-12-23 14:58:30+05:30 [COMMAND_EXIT_CODE="255"]

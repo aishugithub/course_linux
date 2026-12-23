@@ -52,7 +52,7 @@ export default function RecordSession({ exp, rules = {}, file, onNext }) {
         </ol>
         <div style={{ background: tint(T.green, "12"), border: `1px solid ${tint(T.green, "40")}`, borderRadius: 8, padding: "8px 12px", color: T.text }}>
           Type the commands yourself. <strong>Typos, errors and second tries are fine:</strong> they show your effort and never cost marks.
-          {rules.names}
+          {" "}{rules.names}
         </div>
         {(rules.before || []).map((b) => (
           <div key={b.text} style={{ marginTop: 12 }}>{b.text}{b.cmd && <Term cmd={b.cmd} prompt={b.prompt} />}</div>

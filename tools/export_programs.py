@@ -16,6 +16,14 @@ def clean(line):
     # drop a trailing comment the manual adds after two or more spaces
     return re.sub(r"\s{2,}#.*$", "", line).strip()
 
+# A command line of the manual. Full-screen programs (vi, emacs, man) stand in it as notes: "$ man ls   (type ...)".
+def command(c):
+    if isinstance(c, str):
+        return clean(c)
+    if c[1].startswith("$ "):
+        return clean(re.sub(r"\s{2,}\(.*$", "", c[1][2:]))
+    return None
+
 # The fixed wording a script prints, "*" standing for every value: echo "BMI = $bmi" -> BMI = *
 def printed_texts(code):
     texts = []
@@ -38,7 +46,7 @@ for e in exps:
         q = {"title": p["title"], "kind": p["kind"], "level": p.get("level", "")}
         if p["kind"] == "commands":
             q["cwd"] = p["cwd"]
-            q["commands"] = [clean(c) for c in p["commands"] if isinstance(c, str)]
+            q["commands"] = [x for x in map(command, p["commands"]) if x]
         else:
             q["file"] = p["file"]
             rec = outputs[run_tests.prog_id(e["no"], p, "slim")]

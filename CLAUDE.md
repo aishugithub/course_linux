@@ -8,7 +8,7 @@ before shell work (the shell pages use the Foothold cream brand; lab pages use `
 - **The lab manual is the single source of programs.** Never hand-edit `src/lab/programs.js`; re-run
   `python tools/export_programs.py "<course folder>/_build/lab_manual"` after `content.py` changes (slim edition).
 - **Per experiment:** `src/lab/LabExpN.jsx` (3 lines), a unit in `config/course.config.js`, questions in `cmdtest.js`,
-  notes and file-preparation commands in `expRules.js`, three scenarios in `tools/logs/drive_session.py` recorded with
+  notes and special rules (`prep`, `refused`, `onTheWay`) in `expRules.js`, three scenarios in `tools/logs/drive_session.py` recorded with
   `make_sample_logs.sh expNN`, entries in `samples.js`, and cases in both tests.
 - **Matching** (`src/lab/runmatch.js`): a name of the student's own stands for one manual name all through the log.
   Scripts need the run command plus at least half of the manual script's wording; a program the manual runs

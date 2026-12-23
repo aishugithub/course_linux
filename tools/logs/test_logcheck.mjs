@@ -111,6 +111,63 @@ assert.equal(r.programs[1].commands.filter((c) => c.run).length, 1);
 r = session([["~", "mkdir try"], ["~", "mkdir lab"], ["~", "cd lab"], ["~/lab", "mkdir try prot out"], ["~/lab", "cd try"], ["~/lab/try", "cd .."], ["~/lab", "rmdir prot"]], exp2);
 assert.deepEqual(missing(r)[0], ["cd ~", "pwd", "ls", "pwd", "ls"]);
 
+// ── Experiment 3: editors, man, paths ──
+const [exp3, exp4, exp5] = LAB_PROGRAMS.slice(2, 5);
+r = checkLog(read("exp03_priya_s.txt"), exp3, { labDay: "2026-12-23" });
+show("exp03 priya_s", r);
+assert.equal(r.programsDone, 4);
+assert.equal(r.retries, 2);                                             // cat primer.fatsa, whatis mkdri
+assert.equal(r.warnings.length, 0);
+r = checkLog(read("exp03_arun_k.txt"), exp3);
+show("exp03 arun_k", r);
+assert.deepEqual(missing(r), [[], ["emacs -nw primer.fasta"], ["whatis grep"], ["echo $HOME", "echo $USER", "echo $PATH"]]);
+assert.deepEqual(r.runs.filter((x) => x.line === "cat notes.txt").map((x) => x.status), ["retry", "done"]);   // empty after :q!
+assert.equal(line(r, "nano primer.fasta").status, "prep");
+r = checkLog(read("exp03_meena_r.txt"), exp3);
+show("exp03 meena_r", r);
+assert.equal(r.programsDone, 4);
+assert.ok(r.ownNames.some((n) => n.own === "diary.txt" && n.manual === "notes.txt"));
+assert.deepEqual(status([["~", "man ls", "This system has been minimized by removing packages and content that are\nnot required on a system that users do not log into."]], exp3), ["retry"]);
+
+// ── Experiment 4: permissions, grep, sort ──
+r = checkLog(read("exp04_priya_s.txt"), exp4);
+show("exp04 priya_s", r);
+assert.equal(r.programsDone, 3);
+assert.equal(line(r, "cat /etc/shadow").status, "done");                // refused, as the manual shows
+assert.deepEqual(r.runs.filter((x) => x.line === "./hello.sh").map((x) => x.status), ["retry", "done"]);
+r = checkLog(read("exp04_arun_k.txt"), exp4);
+show("exp04 arun_k", r);
+assert.deepEqual(missing(r), [["cut -d: -f1 /etc/passwd | head -n 3"], ["chmod 600 patients.txt"], ['grep -c "O+" patients.txt', "sort -k2 -n patients.txt", 'grep "O+" patients.txt | wc -l']]);
+assert.equal(line(r, 'grep "0+" patients.txt').status, "retry");        // a zero: finds nothing
+r = checkLog(read("exp04_meena_r.txt"), exp4);
+show("exp04 meena_r", r);
+assert.equal(r.programsDone, 3);
+assert.ok(r.ownNames.some((n) => n.own === "greet.sh" && n.manual === "hello.sh"));
+const one4 = (cmd, out = "x") => session([["~/biolab", cmd, out]], exp4).programs.flatMap((p) => p.commands).filter((c) => c.run).map((c) => c.command);
+assert.deepEqual(one4("sort -nk2 patients.txt"), ["sort -k2 -n patients.txt"]);
+assert.deepEqual(one4("sort -k3 -n patients.txt"), []);
+assert.deepEqual(one4("chmod o+x hello.sh", ""), []);
+assert.deepEqual(one4("bash hello.sh"), []);                            // running it with ./ is the point
+assert.deepEqual(one4('grep -c "0+" patients.txt', "0"), []);
+assert.deepEqual(one4("sudo cat /etc/shadow"), []);
+
+// ── Experiment 5: conda and SeqKit, really downloaded and installed ──
+r = checkLog(read("exp05_priya_s.txt"), exp5);
+show("exp05 priya_s", r);
+assert.equal(r.programsDone, 3);
+assert.equal(r.retries, 2);                                             // wegt, conda before source
+r = checkLog(read("exp05_arun_k.txt"), exp5);
+show("exp05 arun_k", r);
+assert.deepEqual(missing(r), [[], ["conda config --add channels conda-forge"], ["cd ~/biolab", "seqkit stats dna/*.fasta", "seqkit fx2tab -n -l -g dna/*.fasta", "du -sh ~/miniforge3"]]);
+assert.ok(r.corrections < 20, "progress display counted as typing fixes: " + r.corrections);
+r = checkLog(read("exp05_meena_r.txt"), exp5);
+show("exp05 meena_r", r);
+assert.equal(r.programsDone, 3);                                        // conda switched on once, own folder names
+assert.ok(r.corrections < 20, "progress display counted as typing fixes: " + r.corrections);
+assert.equal(r.project, "bio-lab-2026");
+assert.deepEqual(status([["~", "bash Miniforge3-Linux-x86_64.sh -b -p ~/miniforge3 > install.log", "ERROR: File or directory already exists: '/home/t/miniforge3'"]], exp5), ["done"]);
+assert.deepEqual(status([["~", "conda install -y -q seqkit", "PackagesNotFoundError: The following packages are not available from current channels:"]], exp5), ["retry"]);
+
 // ── Script programs (Experiments 6 and 7), recorded in WSL ──
 const fixture = (f) => fs.readFileSync(new URL("./fixtures/" + f, import.meta.url), "utf8");
 r = checkLog(fixture("exp06_priya_s.txt"), LAB_PROGRAMS[5]);
@@ -131,7 +188,7 @@ assert.deepEqual(r.programs[1].commands.map((c) => !!c.run), [false, true]);   /
 for (const e of LAB_PROGRAMS) {
   const rows = e.programs.flatMap((p) => p.kind === "script"
     ? p.runs.map((c, i) => ["~/biolab", c, p.expect[i].map((t) => t.replace(/\*/g, "7")).join("\n")])
-    : p.commands.map((c) => ["~/biolab", c]));
+    : p.commands.map((c) => ["~/biolab", c, c === "cat /etc/shadow" ? "cat: /etc/shadow: Permission denied" : /^(cat|grep) /.test(c) ? "a line" : ""]));
   const rep = session(rows, e);
   assert.equal(rep.programsDone, e.programs.length, `Experiment ${e.no}: ${JSON.stringify(missing(rep))}`);
 }

@@ -114,6 +114,7 @@ export const LAB_PROGRAMS = [
     "level": "basic",
     "cwd": "~/biolab",
     "commands": [
+     "vi notes.txt",
      "cat notes.txt"
     ]
    },
@@ -123,6 +124,7 @@ export const LAB_PROGRAMS = [
     "level": "basic",
     "cwd": "~/biolab",
     "commands": [
+     "emacs -nw primer.fasta",
      "cat primer.fasta"
     ]
    },
@@ -132,6 +134,7 @@ export const LAB_PROGRAMS = [
     "level": "moderate",
     "cwd": "~",
     "commands": [
+     "man ls",
      "whatis mkdir",
      "whatis grep",
      "ls --help | grep reverse"

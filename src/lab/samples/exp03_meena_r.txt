@@ -1,0 +1,248 @@
+Script started on 2026-12-23 14:54:37+05:30 [TERM="xterm-256color" TTY="/dev/pts/4" COLUMNS="60" LINES="30"]
+[?2004h]0;meena_r@cloudshell: ~[01;32mmeena_r@cloudshell[00m:[01;34m~[00m[01;33m (bio-lab-2026)[00m$ cd mygenome
+[?2004l[?2004h]0;meena_r@cloudshell: ~/mygenome[01;32mmeena_r@cloudshell[00m:[01;34m~/mygenome[00m[01;33m (bio-lab-2026)[00m$ vim diary.txt
+[?2004l[?1006;1000h[?1002h[?1049h[22;0;0t[>4;2m[?1h=[?2004h[?1004h[1;30r[?12h[?12l[22;2t[22;1t[27m[23m[29m[m[H[2J[?25l[30;1H"diary.txt" 0L, 0B[2;1H▽[6n[2;1H  [3;1HPzz\[0%m[6n[3;1H           [1;1H[>c]10;?]11;?[2;1H[94m~                                                           [3;1H~                                                           [4;1H~                                                           [5;1H~                                                           [6;1H~                                                           [7;1H~                                                           [8;1H~                                                           [9;1H~                                                           [10;1H~                                                           [11;1H~                                                           [12;1H~                                                           [13;1H~                                                           [14;1H~                                                           [15;1H~                                                           [16;1H~                                                           [17;1H~                                                           [18;1H~                                                           [19;1H~                                                           [20;1H~                                                           [21;1H~                                                           [22;1H~                                                           [23;1H~                                                           [24;1H~                                                           [25;1H~                                                           [26;1H~                                                           [27;1H~                                                           [28;1H~                                                           [29;1H~                                                           [m[30;43H0,0-1[9CAll[1;1H[?25h[?4m[?25l[30;33Hi[1;1H[30;33H [1;1H[30;1H[1m-- INSERT --[m[30;13H[K[30;43H0,1[11CAll[1;1H[?25h[?25lM[30;43H1,2[1;2H[?25h[?25le[30;45H3[1;3H[?25h[?25le[30;45H4[1;4H[?25h[?25ln[30;45H5[1;5H[?25h[?25la[30;45H6[1;6H[?25h[?25l,[30;45H7[1;7H[?25h[?25l[30;45H8[1;8H[?25h[?25ll[30;45H9[1;9H[?25h[?25la[30;45H10[1;10H[?25h[?25lb[30;46H1[1;11H[?25h[?25l[30;46H2[1;12H[?25h[?25l3[30;46H3[1;13H[?25h[?25l[2;1H[K[30;43H2,1 [2;1H[?25h[?25lE[30;45H2[2;2H[?25h[?25ls[30;45H3[2;3H[?25h[?25lc[30;45H4[2;4H[?25h[?25l[30;45H5[2;5H[?25h[?25lt[30;45H6[2;6H[?25h[?25lh[30;45H7[2;7H[?25h[?25le[30;45H8[2;8H[?25h[?25ln[30;45H9[2;9H[?25h[?25l[30;45H10[2;10H[?25h[?25l:[30;46H1[2;11H[?25h[?25lw[30;46H2[2;12H[?25h[?25lq[30;46H3[2;13H[?25h[?25l[30;46H4[2;14H[?25h[?25ls[30;46H5[2;15H[?25h[?25la[30;46H6[2;16H[?25h[?25lv[30;46H7[2;17H[?25h[?25le[30;46H8[2;18H[?25h[?25ls[30;46H9[2;19H[?25h[?25l[30;45H20[2;20H[?25h[?25lt[30;46H1[2;21H[?25h[?25lh[30;46H2[2;22H[?25h[?25le[30;46H3[2;23H[?25h[?25l[30;46H4[2;24H[?25h[?25lf[30;46H5[2;25H[?25h[?25li[30;46H6[2;26H[?25h[?25ll[30;46H7[2;27H[?25h[?25le[30;46H8[2;28H[?25h[30;1H[K[2;27H[?25l[30;33H^[[2;27H[30;33H  [2;28H[30;43H2,27[10CAll[2;27H[?25h[?25l[30;33H:[2;27H[30;33H[K[30;1H:[?25hwq[?25l[?1006;1000l[?1002l[?2004l[>4;m"diary.txt" 2L, 41B written[23;2t[23;1t
+[?1004l[?2004l[?1l>[?1049l[23;0;0t[?25h[>4;m[?2004h]0;meena_r@cloudshell: ~/mygenome[01;32mmeena_r@cloudshell[00m:[01;34m~/mygenome[00m[01;33m (bio-lab-2026)[00m$ cat diary.txt
+[?2004lMeena, lab 3
+Esc then :wq saves the file
+[?2004h]0;meena_r@cloudshell: ~/mygenome[01;32mmeena_r@cloudshell[00m:[01;34m~/mygenome[00m[01;33m (bio-lab-2026)[00m$ emacs brca_pri mer.fasta
+[?2004l[?1049h[22;0;0t[?12;25h[?1h=[H[2J[30d[K[?1l>[?12l[?25h[?1049l[23;0;0t[39;49m[?1049h[22;0;0t[?12;25h[?1h=[>0c[H[2J[30d[K[H[?25l[7mFile Edit Options Buffers Tools Lisp-Interaction Help       [0m[39;49m[27m
+[A
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[30m[48;5;250m-UUU:---  F1  [39;49m[1m[30m[48;5;250m*scratch*   [0m[39;49m[30m[48;5;250m   All   L1     (Lisp Interaction [39;49m
+[A[2d[?12l[?25h[?12;25h[?2004h[?1004h[1;29r[28;1H[1M[1;30r[30;1H[?25l[38;5;18m[48;5;255mh C-a[39;49m.[AFor information about GNU Emacs and the GNU system, type [38;5;18m[48;5;255mC-[39;49m\
+[A[2d[?12l[?25h[?12;25h[30d[K[A[?25l(New file)[K[H
+[?12l[?25h[?12;25h[30d[?25l(New file)[K[H[7mFile Edit Options Buffers Tools Help                        [0m[39;49m[27m
+[A
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[30m[48;5;250m-UUU:---  F1  [39;49m[1m[30m[48;5;250mbrca_primer.fasta[0m[39;49m[30m[48;5;250m   All   L1     (Fundamental)[39;49m
+[A[2d[?12l[?25h[?12;25h[30d[K[2d[?25l>[29;6H[30m[48;5;250m**[39;49m[2;2H[?12l[?25h[?12;25h[?25lB[?12l[?25h[?12;25h[?25lR[?12l[?25h[?12;25h[?25lC[?12l[?25h[?12;25h[?25lA[?12l[?25h[?12;25h[?25l1[?12l[?25h[?12;25h	[?25lf[?12l[?25h[?12;25h[?25lo[?12l[?25h[?12;25h[?25lr[?12l[?25h[?12;25h[?25lw[?12l[?25h[?12;25h[?25la[?12l[?25h[?12;25h[?25lr[?12l[?25h[?12;25h[?25ld[?12l[?25h[?12;25h	[?25lp[?12l[?25h[?12;25h[?25lr[?12l[?25h[?12;25h[?25li[?12l[?25h[?12;25h[?25lm[?12l[?25h[?12;25h[?25le[?12l[?25h[?12;25h[?25lr[?12l[?25h[?12;25h[29;42H[?25l[30m[48;5;250m2[39;49m[H
+
+[?12l[?25h[?12;25h[?25lA[?12l[?25h[?12;25h[?25lT[?12l[?25h[?12;25h[?25lG[?12l[?25h[?12;25h[?25lG[?12l[?25h[?12;25h[?25lA[?12l[?25h[?12;25h[?25lT[?12l[?25h[?12;25h[?25lT[?12l[?25h[?12;25h[?25lT[?12l[?25h[?12;25h[?25lA[?12l[?25h[?12;25h[?25lT[?12l[?25h[?12;25h[?25lC[?12l[?25h[?12;25h[?25lT[?12l[?25h[?12;25h[?25lG[?12l[?25h[?12;25h[?25lC[?12l[?25h[?12;25h[29;42H[?25l[30m[48;5;250m3[39;49m[4;1H[?12l[?25h[?12;25h[30d[?25lSaving file /home/meena_r/mygenome/brca_primer.fasta...[4;1H[?12l[?25h[?12;25h[30d[?25lWrote /home/meena_r/mygenome/brca_primer.fasta[K[4;1H[?12l[?25h[?12;25h[29;6H[?25l[30m[48;5;250m--[39;49m[4;1H[?12l[?25h[?12;25h[30d[K[4d[30d[K[?1004l[?2004l[?1l>[?12l[?25h[?1049l[23;0;0t[39;49m[?2004h]0;meena_r@cloudshell: ~/mygenome[01;32mmeena_r@cloudshell[00m:[01;34m~/mygenome[00m[01;33m (bio-lab-2026)[00m$ cat brca_prime r.fasta
+[?2004l>BRCA1 forward primer
+ATGGATTTATCTGC
+[?2004h]0;meena_r@cloudshell: ~/mygenome[01;32mmeena_r@cloudshell[00m:[01;34m~/mygenome[00m[01;33m (bio-lab-2026)[00m$ man ls
+[?2004l[?1049h[22;0;0t[30;1H[?1h=[4mLS[24m(1)             General Commands Manual             [4mLS[24m(1)[m
+[m
+[1mNAME[0m[m
+       ls  - List directory contents.  Ignore files and di‐[m
+       rectories starting with a '.' by default[m
+[m
+[1mSYNOPSIS[0m[m
+       [1mls [22m[[1m--help[22m]  [[1m--format[22m]  [[1m-C  [22m]  [[1m-l[22m|[1m--long[22m]  [[1m-x  [22m][m
+       [[1m-T[22m|[1m--tabsize[22m] [[1m-m [22m] [[1m--zero[22m] [[1m-D[22m|[1m--dired[22m] [[1m--hyper‐[0m[m
+       [1mlink[22m]  [[1m-1  [22m]  [[1m-o  [22m]  [[1m-g  [22m] [[1m-n[22m|[1m--numeric-uid-gid[22m][m
+       [[1m--quoting-style[22m]    [[1m-N[22m|[1m--literal[22m]    [[1m-b[22m|[1m--escape[22m][m
+       [[1m-Q[22m|[1m--quote-name[22m]          [[1m-q[22m|[1m--hide-control-chars[22m][m
+       [[1m--show-control-chars[22m] [[1m--time[22m] [[1m-c [22m] [[1m-u [22m] [[1m--hide[22m][m
+       [[1m-I[22m|[1m--ignore[22m] [[1m-B[22m|[1m--ignore-backups[22m] [[1m--sort[22m]  [[1m-S  [22m][m
+       [[1m-t [22m] [[1m-v [22m] [[1m-X [22m] [[1m-U [22m] [[1m-L[22m|[1m--dereference[22m] [[1m--deref‐[0m[m
+       [1merence-command-line-symlink-to-dir[22m]   [[1m-H[22m|[1m--derefer‐[0m[m
+       [1mence-command-line[22m]    [[1m-G[22m|[1m--no-group[22m]     [[1m--author[22m][m
+       [[1m-a[22m|[1m--all[22m]  [[1m-A[22m|[1m--almost-all[22m] [[1m-f [22m] [[1m-d[22m|[1m--directory[22m][m
+       [[1m-h[22m|[1m--human-readable[22m]    [[1m-k[22m|[1m--kibibytes[22m]     [[1m--si[22m][m
+       [[1m--block-size[22m] [[1m-i[22m|[1m--inode[22m] [[1m-r[22m|[1m--reverse[22m] [[1m-R[22m|[1m--re‐[0m[m
+       [1mcursive[22m] [[1m-w[22m|[1m--width[22m] [[1m-s[22m|[1m--size[22m] [[1m--color[22m] [[1m--indi‐[0m[m
+       [1mcator-style[22m]  [[1m-F[22m|[1m--classify[22m]  [[1m--file-type[22m]  [[1m-p  [22m][m
+       [[1m--time-style[22m]     [[1m--full-time[22m]      [[1m-Z[22m|[1m--context[22m][m
+       [[1m--group-directories-first[22m] [[1m-V[22m|[1m--version[22m] [[4mpaths[24m][m
+[m
+[1mDESCRIPTION[0m[m
+       List  directory contents.  Ignore files and directo‐[m
+       ries starting with a '.' by default[m
+[m
+[7m Manual page ls(1) line 1 (press h for help or q to quit)[27m[K[K[1mOPTIONS[0m[m
+       [1m--help [22mPrint help information.[m
+[m
+       [1m--format[0m[m
+              Set the display format.[m
+[m
+       [1m-C     [22mDisplay the files in columns.[m
+[m
+       [1m-l[22m, [1m--long[0m[m
+              Display detailed information.[m
+[m
+       [1m-x     [22mList entries in rows instead of in columns.[m
+[m
+       [1m-T[22m, [1m--tabsize [4m[22m<COLS>[0m[m
+              Assume tab stops at each COLS instead of 8[m
+[m
+       [1m-m     [22mList entries separated by commas.[m
+[m
+       [1m--zero [22mList entries separated by ASCII  NUL  charac‐[m
+              ters.[m
+[m
+       [1m-D[22m, [1m--dired[0m[m
+              generate  output  designed  for  Emacs' dired[m
+              (Directory Editor) mode[m
+[m
+       [1m--hyperlink[22m[=[4m<WHEN>[24m] [default: never][m
+              hyperlink file names WHEN[m
+[m
+              [4mPossible[24m [4mvalues:[0m[m
+[7m Manual page ls(1) line 30 (press h for help or q to quit)[27m[K[K/[Kss[Koo[Krr[Ktt[K[1;1H[K[1mOPTIONS[0m[m
+[2;1H[K       [1m--help [22mPrint help information.[m
+[3;1H[K[m
+[4;1H[K       [1m--format[0m[m
+[5;1H[K              Set the display format.[m
+[6;1H[K[m
+[7;1H[K       [1m-C     [22mDisplay the files in columns.[m
+[8;1H[K[m
+[9;1H[K       [1m-l[22m, [1m--long[0m[m
+[10;1H[K              Display detailed information.[m
+[11;1H[K[m
+[12;1H[K       [1m-x     [22mList entries in rows instead of in columns.[m
+[13;1H[K[m
+[14;1H[K       [1m-T[22m, [1m--tabsize [4m[22m<COLS>[0m[m
+[15;1H[K              Assume tab stops at each COLS instead of 8[m
+[16;1H[K[m
+[17;1H[K       [1m-m     [22mList entries separated by commas.[m
+[18;1H[K[m
+[19;1H[K       [1m--zero [22mList entries separated by ASCII  NUL  charac‐[m
+[20;1H[K              ters.[m
+[21;1H[K[m
+[22;1H[K       [1m-D[22m, [1m--dired[0m[m
+[23;1H[K              generate  output  designed  for  Emacs' dired[m
+[24;1H[K              (Directory Editor) mode[m
+[25;1H[K[m
+[26;1H[K       [1m--hyperlink[22m[=[4m<WHEN>[24m] [default: never][m
+[27;1H[K              hyperlink file names WHEN[m
+[28;1H[K[m
+[29;1H[K              [4mPossible[24m [4mvalues:[0m[m
+[30;1H[1;1H[K[1mOPTIONS[0m[m
+[2;1H[K       [1m--help [22mPrint help information.[m
+[3;1H[K[m
+[4;1H[K       [1m--format[0m[m
+[5;1H[K              Set the display format.[m
+[6;1H[K[m
+[7;1H[K       [1m-C     [22mDisplay the files in columns.[m
+[8;1H[K[m
+[9;1H[K       [1m-l[22m, [1m--long[0m[m
+[10;1H[K              Display detailed information.[m
+[11;1H[K[m
+[12;1H[K       [1m-x     [22mList entries in rows instead of in columns.[m
+[13;1H[K[m
+[14;1H[K       [1m-T[22m, [1m--tabsize [4m[22m<COLS>[0m[m
+[15;1H[K              Assume tab stops at each COLS instead of 8[m
+[16;1H[K[m
+[17;1H[K       [1m-m     [22mList entries separated by commas.[m
+[18;1H[K[m
+[19;1H[K       [1m--zero [22mList entries separated by ASCII  NUL  charac‐[m
+[20;1H[K              ters.[m
+[21;1H[K[m
+[22;1H[K       [1m-D[22m, [1m--dired[0m[m
+[23;1H[K              generate  output  designed  for  Emacs' dired[m
+[24;1H[K              (Directory Editor) mode[m
+[25;1H[K[m
+[26;1H[K       [1m--hyperlink[22m[=[4m<WHEN>[24m] [default: never][m
+[27;1H[K              hyperlink file names WHEN[m
+[28;1H[K[m
+[29;1H[K              [4mPossible[24m [4mvalues:[0m[m
+[30;1H...skipping...
+              cation time. When explicitly [7msort[27ming by  time[m
+              (--[7msort[27m=time  or -t) or when not using a long[m
+              listing format, [7msort[27m according to the  status[m
+              change time.[m
+[m
+       [1m-u     [22mIf  the long listing format (e.g., -l, -o) is[m
+              being used, print the status access time  in‐[m
+              stead  of the modification time. When explic‐[m
+              itly [7msort[27ming by time (--[7msort[27m=time or  -t)  or[m
+              when  not  using  a long listing format, [7msort[27m[m
+              according to the access time.[m
+[m
+       [1m--hide [4m[22m<PATTERN>[0m[m
+              do not list implied  entries  matching  shell[m
+              PATTERN (overridden by -a or -A)[m
+[m
+       [1m-I[22m, [1m--ignore [4m[22m<PATTERN>[0m[m
+              do  not  list  implied entries matching shell[m
+              PATTERN[m
+[m
+       [1m-B[22m, [1m--ignore-backups[0m[m
+              Ignore entries which end with ~.[m
+[m
+       [1m--[7msort[27m[1m[22m=[4m<field>[0m[m
+              [7mSort[27m by  `<field>`:  name,  none  (-U),  time[m
+              (-t), size (-S), extension (-X) or width[m
+[m
+              [4mPossible[24m [4mvalues:[0m[m
+[m
+[7m Manual page ls(1) line 128 (press h for help or q to quit)[27m[K[K[?1l>[?1049l[23;0;0t[?2004h]0;meena_r@cloudshell: ~/mygenome[01;32mmeena_r@cloudshell[00m:[01;34m~/mygenome[00m[01;33m (bio-lab-2026)[00m$ whatis mkdir
+[?2004lmkdir (1)            - Create the given DIRECTORY(ies) if...
+[?2004h]0;meena_r@cloudshell: ~/mygenome[01;32mmeena_r@cloudshell[00m:[01;34m~/mygenome[00m[01;33m (bio-lab-2026)[00m$ whatis grep
+[?2004lgrep (1)             - print lines that match patterns
+[?2004h]0;meena_r@cloudshell: ~/mygenome[01;32mmeena_r@cloudshell[00m:[01;34m~/mygenome[00m[01;33m (bio-lab-2026)[00m$ ls --help | gr ep reverse
+[?2004l  -r, --[01;31m[Kreverse[m[K
+          files in [01;31m[Kreverse[m[K
+[?2004h]0;meena_r@cloudshell: ~/mygenome[01;32mmeena_r@cloudshell[00m:[01;34m~/mygenome[00m[01;33m (bio-lab-2026)[00m$ cd /
+[?2004l[?2004h]0;meena_r@cloudshell: /[01;32mmeena_r@cloudshell[00m:[01;34m/[00m[01;33m (bio-lab-2026)[00m$ pwd
+[?2004l/
+[?2004h]0;meena_r@cloudshell: /[01;32mmeena_r@cloudshell[00m:[01;34m/[00m[01;33m (bio-lab-2026)[00m$ cd ~/mygenome/genes
+[?2004l[?2004h]0;meena_r@cloudshell: ~/mygenome/genes[01;32mmeena_r@cloudshell[00m:[01;34m~/mygenome/genes[00m[01;33m (bio-lab-2026)[00m$ pwd
+[?2004l/home/meena_r/mygenome/genes
+[?2004h]0;meena_r@cloudshell: ~/mygenome/genes[01;32mmeena_r@cloudshell[00m:[01;34m~/mygenome/genes[00m[01;33m (bio-lab-2026)[00m$ cd ../ou tput
+[?2004l[?2004h]0;meena_r@cloudshell: ~/mygenome/output[01;32mmeena_r@cloudshell[00m:[01;34m~/mygenome/output[00m[01;33m (bio-lab-2026)[00m$ pwd
+[?2004l/home/meena_r/mygenome/output
+[?2004h]0;meena_r@cloudshell: ~/mygenome/output[01;32mmeena_r@cloudshell[00m:[01;34m~/mygenome/output[00m[01;33m (bio-lab-2026)[00m$ echo $H OME
+[?2004l/home/meena_r
+[?2004h]0;meena_r@cloudshell: ~/mygenome/output[01;32mmeena_r@cloudshell[00m:[01;34m~/mygenome/output[00m[01;33m (bio-lab-2026)[00m$ echo $U SER
+[?2004lmeena_r
+[?2004h]0;meena_r@cloudshell: ~/mygenome/output[01;32mmeena_r@cloudshell[00m:[01;34m~/mygenome/output[00m[01;33m (bio-lab-2026)[00m$ echo "M y path: $PATH"
+[?2004lMy path: /usr/local/bin:/usr/bin:/bin
+[?2004h]0;meena_r@cloudshell: ~/mygenome/output[01;32mmeena_r@cloudshell[00m:[01;34m~/mygenome/output[00m[01;33m (bio-lab-2026)[00m$ exit
+[?2004lexit
+
+Script done on 2026-12-23 14:55:14+05:30 [COMMAND_EXIT_CODE="0"]

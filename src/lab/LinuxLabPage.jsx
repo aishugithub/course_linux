@@ -71,7 +71,7 @@ function Marks({ exp, questions, test, verdicts, log, saved, onSave, onVerdict }
           <tr style={{ borderTop: `1px solid ${T.border}`, background: T.surface }}>
             <td style={{ padding: "10px 12px", fontWeight: 700 }}>Effort</td>
             <td style={{ padding: "10px 12px", color: T.slate }}>{r ? `${r.retries} retries, ${r.corrections} typing fixes, ${r.extras.length} extra command${r.extras.length === 1 ? "" : "s"} explored` : "From your log"}</td>
-            <td style={{ padding: "10px 12px", textAlign: "right", color: T.green, fontWeight: 700, whiteSpace: "nowrap" }}>never marked down</td>
+            <td style={{ padding: "10px 12px", textAlign: "right", color: T.green, fontWeight: 700 }}>never marked down</td>
           </tr>
           <tr style={{ borderTop: `2px solid ${T.borderStrong}` }}>
             <td style={{ padding: "12px", fontWeight: 700 }} colSpan={2}>Total (draft)</td>

@@ -1,0 +1,39 @@
+Script started on 2026-12-23 14:56:15+05:30 [TERM="xterm-256color" TTY="/dev/pts/3" COLUMNS="100" LINES="30"]
+[?2004h]0;priya_s@cloudshell: ~[01;32mpriya_s@cloudshell[00m:[01;34m~[00m[01;33m[00m$ wegt -q https://github.com/conda-forge/miniforge/releases/latest/download/Mini forge3-Linux-x86_64.sh
+[?2004lCommand 'wegt' not found, did you mean:
+  command 'wget' from deb wget (1.25.0-2ubuntu4)
+Try: apt install <deb name>
+[?2004h]0;priya_s@cloudshell: ~[01;32mpriya_s@cloudshell[00m:[01;34m~[00m[01;33m[00m$ wget -q https://github.com/conda-forge/miniforge/releases/latest/download/Mini forge3-Linux-x86_64.sh
+[?2004l[?2004h]0;priya_s@cloudshell: ~[01;32mpriya_s@cloudshell[00m:[01;34m~[00m[01;33m[00m$ bash Miniforge3-Linux-x86_64.sh  -b -p ~/miniforge3 > install.log
+[?2004l[33m[1mwarning  libmamba[m Security Warning: This transaction includes executing package scripts (pre/post-link/unlink) if present. These scripts can contain arbitrary code. Please ensure you trust the package sources.
+[?2004h]0;priya_s@cloudshell: ~[01;32mpriya_s@cloudshell[00m:[01;34m~[00m[01;33m[00m$ conda --version
+[?2004lCommand 'conda' not found, did you mean:
+  command 'conga' from snap conga (1.5.0)
+See 'snap info <snapname>' for additional versions.
+[?2004h]0;priya_s@cloudshell: ~[01;32mpriya_s@cloudshell[00m:[01;34m~[00m[01;33m[00m$ source ~/miniforge3/bin/activate
+[?2004l[?2004h(base) ]0;priya_s@cloudshell: ~[01;32mpriya_s@cloudshell[00m:[01;34m~[00m[01;33m[00m$ conda --version
+[?2004lconda 26.11.0
+[?2004h(base) ]0;priya_s@cloudshell: ~[01;32mpriya_s@cloudshell[00m:[01;34m~[00m[01;33m[00m$ source ~/miniforge3/bin/activate
+[?2004l[?2004h(base) ]0;priya_s@cloudshell: ~[01;32mpriya_s@cloudshell[00m:[01;34m~[00m[01;33m[00m$ conda config --add channels bioconda
+[?2004l[?2004h(base) ]0;priya_s@cloudshell: ~[01;32mpriya_s@cloudshell[00m:[01;34m~[00m[01;33m[00m$ conda config --add channels conda-forge
+[?2004lWarning: 'conda-forge' already in 'channels' list, moving to the top
+[?2004h(base) ]0;priya_s@cloudshell: ~[01;32mpriya_s@cloudshell[00m:[01;34m~[00m[01;33m[00m$ conda install -y -q seqkit > install-seqkit.log
+[?2004l[?2004h(base) ]0;priya_s@cloudshell: ~[01;32mpriya_s@cloudshell[00m:[01;34m~[00m[01;33m[00m$ seqkit version
+[?2004lseqkit v2.14.0
+[?2004h(base) ]0;priya_s@cloudshell: ~[01;32mpriya_s@cloudshell[00m:[01;34m~[00m[01;33m[00m$ source ~/miniforge3/bin/activate
+[?2004l[?2004h(base) ]0;priya_s@cloudshell: ~[01;32mpriya_s@cloudshell[00m:[01;34m~[00m[01;33m[00m$ cd ~/biolab
+[?2004l[?2004h(base) ]0;priya_s@cloudshell: ~/biolab[01;32mpriya_s@cloudshell[00m:[01;34m~/biolab[00m[01;33m[00m$ seqkit stats dna/*.fasta
+[?2004lprocessed files:  2 / 2 [======================================] ETA: 0s
+[1A[Jprocessed files:  2 / 2 [======================================] ETA: 0s. done
+file            format  type  num_seqs  sum_len  min_len  avg_len  max_len
+dna/seq1.fasta  FASTA   DNA          1       14       14       14       14
+dna/seq2.fasta  FASTA   DNA          1       18       18       18       18
+[?2004h(base) ]0;priya_s@cloudshell: ~/biolab[01;32mpriya_s@cloudshell[00m:[01;34m~/biolab[00m[01;33m[00m$ seqkit fx2tab -n -l -g dna/*.fasta
+[?2004lseq1 sample DNA	14	50.00
+seq2 sample DNA	18	44.44
+[?2004h(base) ]0;priya_s@cloudshell: ~/biolab[01;32mpriya_s@cloudshell[00m:[01;34m~/biolab[00m[01;33m[00m$ du -sh ~/miniforge3
+[?2004l722M	/home/priya_s/miniforge3
+[?2004h(base) ]0;priya_s@cloudshell: ~/biolab[01;32mpriya_s@cloudshell[00m:[01;34m~/biolab[00m[01;33m[00m$ exit
+[?2004lexit
+
+Script done on 2026-12-23 15:00:08+05:30 [COMMAND_EXIT_CODE="0"]
