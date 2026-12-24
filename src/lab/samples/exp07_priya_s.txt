@@ -1,0 +1,101 @@
+Script started on 2026-12-24 13:04:51+05:30 [TERM="xterm-256color" TTY="/dev/pts/1" COLUMNS="100" LINES="30"]
+[?2004h]0;priya_s@cloudshell: ~[01;32mpriya_s@cloudshell[00m:[01;34m~[00m[01;33m[00m$ cd ~/biolab
+[?2004l[?2004h]0;priya_s@cloudshell: ~/biolab[01;32mpriya_s@cloudshell[00m:[01;34m~/biolab[00m[01;33m[00m$ cat > pulse.sh
+[?2004l#!/bin/bash
+read -p "Enter pulse rate (beats per minute): " pulse
+if [ $pulse -gt 100 ]
+then
+echo "Pulse is high - please rest and check again."
+fi
+echo "Thank you."
+[?2004h]0;priya_s@cloudshell: ~/biolab[01;32mpriya_s@cloudshell[00m:[01;34m~/biolab[00m[01;33m[00m$ bash pulse.sh
+[?2004lEnter pulse rate (beats per minute): 
+pulse.sh: line 3: [: -gt: unary operator expected
+Thank you.
+[?2004h]0;priya_s@cloudshell: ~/biolab[01;32mpriya_s@cloudshell[00m:[01;34m~/biolab[00m[01;33m[00m$ bash pulse.sh
+[?2004lEnter pulse rate (beats per minute): 118
+Pulse is high - please rest and check again.
+Thank you.
+[?2004h]0;priya_s@cloudshell: ~/biolab[01;32mpriya_s@cloudshell[00m:[01;34m~/biolab[00m[01;33m[00m$ bash pulse.sh
+[?2004lEnter pulse rate (beats per minute): 72
+Thank you.
+[?2004h]0;priya_s@cloudshell: ~/biolab[01;32mpriya_s@cloudshell[00m:[01;34m~/biolab[00m[01;33m[00m$ cat > bmi.sh
+[?2004l#!/bin/bash
+read -p "Enter weight in kg: " w
+read -p "Enter height in metres: " h
+bmi=$(echo "scale=2; $w / ($h * $h)" | bc)
+echo "BMI = $bmi"
+if [ $(echo "$bmi < 25" | bc) -eq 1 ]
+then
+echo "Normal range"
+else
+echo "Above the normal range"
+fi
+[?2004h]0;priya_s@cloudshell: ~/biolab[01;32mpriya_s@cloudshell[00m:[01;34m~/biolab[00m[01;33m[00m$ bash bmi.sh
+[?2004lEnter weight in kg: 55
+Enter height in metres: 1.6
+BMI = 21.48
+Normal range
+[?2004h]0;priya_s@cloudshell: ~/biolab[01;32mpriya_s@cloudshell[00m:[01;34m~/biolab[00m[01;33m[00m$ bash bmi.sh
+[?2004lEnter weight in kg: 82
+Enter height in metres: 1.65
+BMI = 30.14
+Above the normal range
+[?2004h]0;priya_s@cloudshell: ~/biolab[01;32mpriya_s@cloudshell[00m:[01;34m~/biolab[00m[01;33m[00m$ cat > bp.sh
+[?2004l#!/bin/bash
+read -p "Enter systolic pressure (mm Hg): " sys
+read -p "Enter diastolic pressure (mm Hg): " dia
+if [ $sys -ge 140 ]
+then
+echo "Blood pressure: HIGH"
+else
+if [ $dia -lt 60 ]
+then
+echo "Blood pressure: LOW"
+else
+echo "Blood pressure: NORMAL"
+fi
+fi
+[?2004h]0;priya_s@cloudshell: ~/biolab[01;32mpriya_s@cloudshell[00m:[01;34m~/biolab[00m[01;33m[00m$ bash bp.sh
+[?2004lEnter systolic pressure (mm Hg): 150
+Enter diastolic pressure (mm Hg): 95
+Blood pressure: HIGH
+[?2004h]0;priya_s@cloudshell: ~/biolab[01;32mpriya_s@cloudshell[00m:[01;34m~/biolab[00m[01;33m[00m$ bash bp.sh
+[?2004lEnter systolic pressure (mm Hg): 118
+Enter diastolic pressure (mm Hg): 78
+Blood pressure: NORMAL
+[?2004h]0;priya_s@cloudshell: ~/biolab[01;32mpriya_s@cloudshell[00m:[01;34m~/biolab[00m[01;33m[00m$ bash bp.sh
+[?2004lEnter systolic pressure (mm Hg): 88
+Enter diastolic pressure (mm Hg): 55
+Blood pressure: LOW
+[?2004h]0;priya_s@cloudshell: ~/biolab[01;32mpriya_s@cloudshell[00m:[01;34m~/biolab[00m[01;33m[00m$ cat > sugar.sh
+[?2004l#!/bin/bash
+read -p "Enter fasting blood sugar (mg/dL): " sugar
+if [ $sugar -lt 70 ]
+then
+echo "Low sugar (hypoglycaemia)"
+elif [ $sugar -lt 100 ]
+then
+echo "Normal"
+elif [ $sugar -lt 126 ]
+then
+echo "Prediabetes"
+else
+echo "Diabetes range"
+fi
+[?2004h]0;priya_s@cloudshell: ~/biolab[01;32mpriya_s@cloudshell[00m:[01;34m~/biolab[00m[01;33m[00m$ bash sugar.sh
+[?2004lEnter fasting blood sugar (mg/dL): 62
+Low sugar (hypoglycaemia)
+[?2004h]0;priya_s@cloudshell: ~/biolab[01;32mpriya_s@cloudshell[00m:[01;34m~/biolab[00m[01;33m[00m$ bash sugar.sh
+[?2004lEnter fasting blood sugar (mg/dL): 90
+Normal
+[?2004h]0;priya_s@cloudshell: ~/biolab[01;32mpriya_s@cloudshell[00m:[01;34m~/biolab[00m[01;33m[00m$ bash sugar.sh
+[?2004lEnter fasting blood sugar (mg/dL): 110
+Prediabetes
+[?2004h]0;priya_s@cloudshell: ~/biolab[01;32mpriya_s@cloudshell[00m:[01;34m~/biolab[00m[01;33m[00m$ bash sugar.sh
+[?2004lEnter fasting blood sugar (mg/dL): 160
+Diabetes range
+[?2004h]0;priya_s@cloudshell: ~/biolab[01;32mpriya_s@cloudshell[00m:[01;34m~/biolab[00m[01;33m[00m$ exit
+[?2004lexit
+
+Script done on 2026-12-24 13:05:55+05:30 [COMMAND_EXIT_CODE="0"]

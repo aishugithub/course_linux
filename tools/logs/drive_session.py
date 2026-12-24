@@ -3,7 +3,7 @@
 # Ctrl+C, a pasted line, a "command not found" and a retry. Runs inside WSL as the student user.
 #   python3 drive_session.py <expNN> <user> <output.txt>
 # Called by make_sample_logs.sh, which creates the throwaway users first.
-import os, pty, sys, time, select, fcntl, termios, struct, re, shutil, subprocess
+import os, pty, signal, sys, time, select, fcntl, termios, struct, re, shutil, subprocess
 
 KEYS = {"BS": "\x7f", "LEFT": "\x1b[D", "RIGHT": "\x1b[C", "UP": "\x1b[A", "TAB": "\t",
         "^C": "\x03", "^L": "\x0c", "^D": "\x04", "^S": "\x13", "ESC": "\x1b", "^O": "\x0f", "^X": "\x18", "ENTER": "\r", "END": "\x05", "HOME": "\x01"}
@@ -24,6 +24,236 @@ printf '>BRCA1 part of a gene\\nATGGATTTATCTGCTCTTCG\\n' > genes/brca1.fasta
 printf '>TP53 part of a gene\\nATGGAGGAGCCGCAGTCAGA\\n' > genes/tp53.fasta
 printf 'Latha 41 O- 101\\nKumar 36 A+ 99\\nNila 29 B+ 140\\n' > ward.txt"""
 MINIFORGE = "https://github.com/conda-forge/miniforge/releases/latest/download/Miniforge3-Linux-x86_64.sh"
+
+
+# A script typed with  cat > name , line by line, saved with Ctrl+D; or typed and saved in nano.
+def typed(name, body):
+    return "cat > " + name + "{ENTER}" + body.strip("\n").replace("\n", "{ENTER}") + "{ENTER}{^D}"
+
+
+def nano(name, body):
+    return ["nano " + name + "{ENTER}", body.strip("\n").replace("\n", "{ENTER}") + "{ENTER}{^O}{ENTER}{^X}"]
+
+
+# The scripts of Experiments 6-10, written to print the wording in src/lab/programs.js.
+HELLO = r"""
+#!/bin/bash
+echo "Hello! Welcome to Linux Shell Scripting."
+echo "Today we learn output statements."
+printf "Course : %s\n" "CBS23SLU03"
+printf "Credit : %d\n" 1
+"""
+DETAILS = """
+#!/bin/bash
+course="Linux Shell Scripting"
+read -p "Enter your name: " name
+read -p "Enter your department: " dept
+echo "Name       : $name"
+echo "Department : $dept"
+echo "Course     : $course"
+"""
+ARITH = """
+#!/bin/bash
+read -p "Enter first number: " a
+read -p "Enter second number: " b
+echo "Addition       : $((a + b))"
+echo "Subtraction    : $((a - b))"
+echo "Multiplication : $((a * b))"
+echo "Division       : $((a / b))"
+echo "Modulus        : $((a % b))"
+echo "Exponent       : $((a ** b))"
+"""
+WILD = """
+#!/bin/bash
+echo "All FASTA files:"
+ls dna/*.fasta
+echo "seq + one character:"
+ls dna/seq?.fasta
+echo "Number of FASTA files: $(ls dna/*.fasta | wc -l)"
+"""
+PULSE = """
+#!/bin/bash
+read -p "Enter pulse rate (beats per minute): " pulse
+if [ $pulse -gt 100 ]
+then
+echo "Pulse is high - please rest and check again."
+fi
+echo "Thank you."
+"""
+BMI = """
+#!/bin/bash
+read -p "Enter weight in kg: " w
+read -p "Enter height in metres: " h
+bmi=$(echo "scale=2; $w / ($h * $h)" | bc)
+echo "BMI = $bmi"
+if [ $(echo "$bmi < 25" | bc) -eq 1 ]
+then
+echo "Normal range"
+else
+echo "Above the normal range"
+fi
+"""
+BP = """
+#!/bin/bash
+read -p "Enter systolic pressure (mm Hg): " sys
+read -p "Enter diastolic pressure (mm Hg): " dia
+if [ $sys -ge 140 ]
+then
+echo "Blood pressure: HIGH"
+else
+if [ $dia -lt 60 ]
+then
+echo "Blood pressure: LOW"
+else
+echo "Blood pressure: NORMAL"
+fi
+fi
+"""
+SUGAR = """
+#!/bin/bash
+read -p "Enter fasting blood sugar (mg/dL): " sugar
+if [ $sugar -lt 70 ]
+then
+echo "Low sugar (hypoglycaemia)"
+elif [ $sugar -lt 100 ]
+then
+echo "Normal"
+elif [ $sugar -lt 126 ]
+then
+echo "Prediabetes"
+else
+echo "Diabetes range"
+fi
+"""
+TABLE = """
+#!/bin/bash
+read -p "Enter a number: " n
+for i in 1 2 3 4 5 6 7 8 9 10
+do
+echo "$n x $i = $((n * i))"
+done
+"""
+GROWTH = """
+#!/bin/bash
+cells=100
+hour=0
+while [ $hour -le 5 ]
+do
+echo "Hour $hour : $cells cells"
+cells=$((cells * 2))
+hour=$((hour + 1))
+done
+echo "After 6 hours the culture has $cells cells."
+"""
+CODON = """
+#!/bin/bash
+read -p "Enter a codon (e.g. ATG): " codon
+case $codon in
+ATG) echo "Methionine - the START codon" ;;
+TTT|TTC) echo "Phenylalanine" ;;
+TAA|TAG|TGA) echo "STOP codon" ;;
+*) echo "Not in our small table" ;;
+esac
+"""
+WELCOME = """
+#!/bin/bash
+welcome() {
+echo "Welcome to the Bioinformatics Linux Lab"
+}
+welcome
+echo "Calling the function twice:"
+welcome
+welcome
+"""
+PATIENT = """
+#!/bin/bash
+patient_card() {
+echo "Name : $1"
+echo "Age  : $2"
+echo "Ward : $3"
+}
+patient_card Ravi 45 "Cardiology"
+patient_card Meena 30 "General"
+"""
+BMIFUNC = """
+#!/bin/bash
+bmi() {
+echo "scale=2; $1 / ($2 * $2)" | bc
+}
+read -p "Enter weight in kg: " w
+read -p "Enter height in metres: " h
+result=$(bmi $w $h)
+echo "BMI = $result"
+"""
+BANNER = """
+#!/bin/bash
+line() {
+echo "=========================="
+}
+banner() {
+line
+echo "   $1"
+line
+}
+banner "Patient Report"
+banner "DNA Sequence Report"
+"""
+VISITS = """
+#!/bin/bash
+echo "Patient visit log" > visits.txt
+echo "Ravi 110" >> visits.txt
+echo "Meena 95" >> visits.txt
+read -p "Enter patient name: " name
+read -p "Enter fasting sugar: " sugar
+echo "$name $sugar" >> visits.txt
+echo "Saved. The file now contains:"
+cat visits.txt
+"""
+READPAT = """
+#!/bin/bash
+while read name age blood sugar
+do
+echo "$name : fasting sugar $sugar"
+done < patients.txt
+"""
+BASES = r"""
+#!/bin/bash
+read -p "Enter FASTA file name: " file
+seq=$(grep -v ">" $file | tr -d '\n')
+echo "Sequence : $seq"
+echo "Length   : ${#seq}"
+for b in A T G C
+do
+n=$(echo $seq | grep -o $b | wc -l)
+echo "$b : $n"
+done
+"""
+RNA = """
+#!/bin/bash
+read -p "Enter FASTA file name: " file
+title=$(grep ">" $file)
+dna=$(grep -v ">" $file)
+rna=$(echo $dna | tr T U)
+echo "DNA : $dna"
+echo "RNA : $rna"
+echo "$title (RNA)" > results/rna.fasta
+echo "$rna" >> results/rna.fasta
+echo "Saved results/rna.fasta:"
+cat results/rna.fasta
+"""
+CHECK = """
+#!/bin/bash
+read -p "Enter a file or folder name: " name
+if [ -f $name ]
+then
+echo "$name is a regular file."
+elif [ -d $name ]
+then
+echo "$name is a directory."
+else
+echo "$name does not exist."
+fi
+"""
 
 # Each step is typed key by key; {KEY} is a special key, {WAIT} waits for the next prompt (downloads), {PASTE:text} pastes text (bracketed paste).
 SCENARIOS = {"exp01": {
@@ -370,8 +600,244 @@ SCENARIOS = {"exp01": {
         'du -sh ~/myconda{ENTER}{WAIT}',
     ]),
 },
-# Test recordings only (tools/logs/fixtures), for the script programs of Experiments 6 and 7.
 "exp06": {
+    # Everything done: a quote left open in hello.sh, ./ tried before chmod, a wrong file name.
+    "priya_s": dict(cols=100, project="", setup=BIOLAB, steps=[
+        'cd ~/biolab{ENTER}',
+        *nano("hello.sh", HELLO.replace('statements."', 'statements.')),
+        'bash hello.sh{ENTER}',                 # the quote is missing: an error
+        typed("hello.sh", HELLO),
+        'bash hello.sh{ENTER}',
+        './hello.sh{ENTER}',                    # permission denied: no x yet
+        'chmod u+x hello.sh{ENTER}',
+        './hello.sh{ENTER}',
+        typed("details.sh", DETAILS),
+        'bash detials.sh{ENTER}',               # typo: no such file
+        'bash details.sh{ENTER}', 'Priya{ENTER}', 'Bioinformatics{ENTER}',
+        typed("arith.sh", ARITH),
+        'bash arith.sh{ENTER}', '12{ENTER}', '5{ENTER}',
+        typed("wild.sh", WILD),
+        'bash wild.sh{ENTER}',
+    ]),
+    # Partial work: never gave himself x for ./hello.sh; divided by 0 in arith.sh; no wildcard script.
+    "arun_k": dict(cols=80, project="", setup=BIOLAB, steps=[
+        'cd biolab{ENTER}',
+        typed("hello.sh", HELLO),
+        'hello.sh{ENTER}',                      # without bash or ./ : command not found
+        'bash hello.sh{ENTER}',
+        './hello.sh{ENTER}',
+        typed("details.sh", DETAILS),
+        'bash details.sh{ENTER}', 'Arun{ENTER}', 'Bioinformatics{ENTER}',
+        typed("arith.sh", ARITH),
+        'bash arith.sh{ENTER}', '15{ENTER}', '0{ENTER}',     # division by 0
+        'cat wild.sh{ENTER}',                   # not made yet
+    ]),
+    # Everything done with her own file names, text and folder; sh in place of bash once.
+    "meena_r": dict(cols=60, project="bio-lab-2026", setup=MYGENOME, steps=[
+        'cd mygenome{ENTER}',
+        *nano("first.sh", HELLO.replace("Today we learn output statements.", "This is Meena, writing my first script.")),
+        'bash first.sh{ENTER}',
+        'chmod +x first.sh{ENTER}',
+        './first.sh{ENTER}',
+        typed("about_me.sh", DETAILS),
+        'sh about_me.sh{ENTER}', 'Meena R{ENTER}', 'B.Sc. Bioinformatics{ENTER}',
+        typed("sums.sh", ARITH),
+        'bash sums.sh{ENTER}', '9{ENTER}', '4{ENTER}',
+        typed("genes.sh", WILD.replace("dna/", "genes/").replace("seq?", "tp5?")),
+        'bash genes.sh{ENTER}',
+    ]),
+},
+"exp07": {
+    # Everything done, every branch reached; Enter pressed without a number once.
+    "priya_s": dict(cols=100, project="", setup=BIOLAB, steps=[
+        'cd ~/biolab{ENTER}',
+        typed("pulse.sh", PULSE),
+        'bash pulse.sh{ENTER}', '{ENTER}',      # nothing typed: [: -gt: unary operator expected
+        'bash pulse.sh{ENTER}', '118{ENTER}',
+        'bash pulse.sh{ENTER}', '72{ENTER}',
+        typed("bmi.sh", BMI),
+        'bash bmi.sh{ENTER}', '55{ENTER}', '1.6{ENTER}',
+        'bash bmi.sh{ENTER}', '82{ENTER}', '1.65{ENTER}',
+        typed("bp.sh", BP),
+        'bash bp.sh{ENTER}', '150{ENTER}', '95{ENTER}',
+        'bash bp.sh{ENTER}', '118{ENTER}', '78{ENTER}',
+        'bash bp.sh{ENTER}', '88{ENTER}', '55{ENTER}',
+        typed("sugar.sh", SUGAR),
+        'bash sugar.sh{ENTER}', '62{ENTER}',
+        'bash sugar.sh{ENTER}', '90{ENTER}',
+        'bash sugar.sh{ENTER}', '110{ENTER}',
+        'bash sugar.sh{ENTER}', '160{ENTER}',
+    ]),
+    # Partial work: no spaces inside [ ] at first, one branch of the BMI and two of the blood pressure tried, no ladder.
+    "arun_k": dict(cols=80, project="", setup=BIOLAB, steps=[
+        'cd biolab{ENTER}',
+        typed("pulse.sh", PULSE.replace("[ $pulse -gt 100 ]", "[$pulse -gt 100]")),
+        'bash pulse.sh{ENTER}', '120{ENTER}',   # [120: command not found
+        typed("pulse.sh", PULSE),
+        'bash pulse.sh{ENTER}', '120{ENTER}',
+        'bash pulse.sh{ENTER}', '70{ENTER}',
+        typed("bmi.sh", BMI),
+        'bash bmi.sh{ENTER}', '60{ENTER}', '1.7{ENTER}',
+        typed("bp.sh", BP),
+        'bash bp.sh{ENTER}', '160{ENTER}', '100{ENTER}',
+        'bash bp.sh{ENTER}', '120{ENTER}', '80{ENTER}',
+    ]),
+    # Everything done with her own file names, branches in another order, one script run with ./ after chmod.
+    "meena_r": dict(cols=60, project="bio-lab-2026", setup=MYGENOME, steps=[
+        'cd mygenome{ENTER}',
+        typed("heart.sh", PULSE.replace("]\nthen", "]; then")),
+        'chmod +x heart.sh{ENTER}',
+        './heart.sh{ENTER}', '66{ENTER}',
+        './heart.sh{ENTER}', '131{ENTER}',
+        typed("mybmi.sh", BMI),
+        'bash mybmi.sh{ENTER}', '88{ENTER}', '1.6{ENTER}',
+        'bash mybmi.sh{ENTER}', '50{ENTER}', '1.55{ENTER}',
+        typed("pressure.sh", BP),
+        'bash pressure.sh{ENTER}', '90{ENTER}', '50{ENTER}',
+        'bash pressure.sh{ENTER}', '121{ENTER}', '79{ENTER}',
+        'bash pressure.sh{ENTER}', '170{ENTER}', '99{ENTER}',
+        typed("glucose.sh", SUGAR),
+        'bash glucose.sh{ENTER}', '101{ENTER}',
+        'bash glucose.sh{ENTER}', '88{ENTER}',
+        'bash glucose.sh{ENTER}', '240{ENTER}',
+        'bash glucose.sh{ENTER}', '55{ENTER}',
+    ]),
+},
+"exp08": {
+    # Everything done; done forgotten once, and a codon in small letters tried.
+    "priya_s": dict(cols=100, project="", setup=BIOLAB, steps=[
+        'cd ~/biolab{ENTER}',
+        typed("table.sh", TABLE.replace("\ndone\n", "\n")),
+        'bash table.sh{ENTER}', '7{ENTER}',     # no done: syntax error
+        typed("table.sh", TABLE),
+        'bash table.sh{ENTER}', '7{ENTER}',
+        typed("growth.sh", GROWTH),
+        'bash growth.sh{ENTER}',
+        typed("codon.sh", CODON),
+        'bash codon.sh{ENTER}', 'ATG{ENTER}',
+        'bash codon.sh{ENTER}', 'TAA{ENTER}',
+        'bash codon.sh{ENTER}', 'atg{ENTER}',   # case-sensitive: not in the table
+    ]),
+    # Partial work: a while loop that never ends, stopped with Ctrl+C and put right; a codon outside the table never tried.
+    "arun_k": dict(cols=80, project="", setup=BIOLAB, steps=[
+        'cd biolab{ENTER}',
+        typed("table.sh", TABLE),
+        'bash table.sh{ENTER}', '12{ENTER}',
+        typed("growth.sh", GROWTH.replace("hour=$((hour + 1))\n", "sleep 1\n")),
+        'bash growth.sh{ENTER}', '', '', '', '{^C}',
+        typed("growth.sh", GROWTH),
+        'bash growth.sh{ENTER}',
+        typed("codon.sh", CODON),
+        'bash codon.sh{ENTER}', 'ATG{ENTER}',
+        'bash codon.sh{ENTER}', 'TGA{ENTER}',
+    ]),
+    # Everything done with her own file names, {1..12} in the for loop and her own numbers.
+    "meena_r": dict(cols=60, project="bio-lab-2026", setup=MYGENOME, steps=[
+        'cd mygenome{ENTER}',
+        typed("tables.sh", TABLE.replace("1 2 3 4 5 6 7 8 9 10", "{1..12}")),
+        'bash tables.sh{ENTER}', '16{ENTER}',
+        typed("bacteria.sh", GROWTH.replace("cells=100", "cells=50").replace("-le 5", "-lt 4").replace("After 6", "After 4")),
+        'bash bacteria.sh{ENTER}',
+        typed("amino.sh", CODON),
+        'bash amino.sh{ENTER}', 'GGG{ENTER}',
+        'bash amino.sh{ENTER}', 'TAG{ENTER}',
+        'bash amino.sh{ENTER}', 'TTT{ENTER}',   # another codon, to see its answer
+        'bash amino.sh{ENTER}', 'ATG{ENTER}',
+    ]),
+},
+"exp09": {
+    # Everything done; the function called above its definition once.
+    "priya_s": dict(cols=100, project="", setup=BIOLAB, steps=[
+        'cd ~/biolab{ENTER}',
+        typed("welcome.sh", WELCOME.replace("#!/bin/bash\n", "#!/bin/bash\nwelcome\n")),
+        'bash welcome.sh{ENTER}',               # welcome: command not found
+        typed("welcome.sh", WELCOME),
+        'bash welcome.sh{ENTER}',
+        typed("patient.sh", PATIENT),
+        'bash patient.sh{ENTER}',
+        typed("bmifunc.sh", BMIFUNC),
+        'bash bmifunc.sh{ENTER}', '55{ENTER}', '1.6{ENTER}',
+        typed("banner.sh", BANNER),
+        'bash banner.sh{ENTER}',
+    ]),
+    # Partial work: the closing } forgotten once, a decimal comma typed in place of a point, no banner.
+    "arun_k": dict(cols=80, project="", setup=BIOLAB, steps=[
+        'cd biolab{ENTER}',
+        typed("welcome.sh", WELCOME),
+        'bash welcome.sh{ENTER}',
+        typed("patient.sh", PATIENT.replace("\n}\n", "\n")),
+        'bash patient.sh{ENTER}',               # no } : syntax error
+        typed("patient.sh", PATIENT),
+        'bash patient.sh{ENTER}',
+        typed("bmifunc.sh", BMIFUNC),
+        'bash bmifunc.sh{ENTER}', '70{ENTER}', '1,7{ENTER}',   # a comma: bc reports a syntax error
+    ]),
+    # Everything done with her own file names, patients and titles.
+    "meena_r": dict(cols=60, project="bio-lab-2026", setup=MYGENOME, steps=[
+        'cd mygenome{ENTER}',
+        typed("hi.sh", WELCOME.replace("welcome", "greet")),
+        'bash hi.sh{ENTER}',
+        typed("card.sh", PATIENT.replace('Ravi 45 "Cardiology"', 'Latha 41 "Maternity"').replace('Meena 30 "General"', 'Nila 29 "Eye clinic"')),
+        'bash card.sh{ENTER}',
+        typed("mybmi.sh", BMIFUNC),
+        'bash mybmi.sh{ENTER}', '50{ENTER}', '1.55{ENTER}',
+        typed("titles.sh", BANNER.replace("DNA Sequence Report", "Gene Report")),
+        'chmod u+x titles.sh{ENTER}',
+        './titles.sh{ENTER}',
+    ]),
+},
+"exp10": {
+    # Everything done; one wrong file name typed into a script.
+    "priya_s": dict(cols=100, project="", setup=BIOLAB, steps=[
+        'cd ~/biolab{ENTER}',
+        typed("visits.sh", VISITS),
+        'bash visits.sh{ENTER}', 'Sara{ENTER}', '88{ENTER}',
+        typed("readpat.sh", READPAT),
+        'bash readpat.sh{ENTER}',
+        typed("basecount.sh", BASES),
+        'bash basecount.sh{ENTER}', 'dna/seq9.fasta{ENTER}',   # no such file
+        'bash basecount.sh{ENTER}', 'dna/seq1.fasta{ENTER}',
+        typed("dna2rna.sh", RNA),
+        'bash dna2rna.sh{ENTER}', 'dna/seq1.fasta{ENTER}',
+        typed("checkfile.sh", CHECK),
+        'bash checkfile.sh{ENTER}', 'patients.txt{ENTER}',
+        'bash checkfile.sh{ENTER}', 'dna{ENTER}',
+        'bash checkfile.sh{ENTER}', 'nofile.txt{ENTER}',
+    ]),
+    # Partial work: a wrong file name after done < , no RNA script, two of the three file tests tried.
+    "arun_k": dict(cols=80, project="", setup=BIOLAB, steps=[
+        'cd biolab{ENTER}',
+        typed("visits.sh", VISITS),
+        'bash visits.sh{ENTER}', 'John{ENTER}', '210{ENTER}',
+        typed("readpat.sh", READPAT.replace("patients.txt", "patient.txt")),
+        'bash readpat.sh{ENTER}',               # no such file
+        typed("readpat.sh", READPAT),
+        'bash readpat.sh{ENTER}',
+        typed("basecount.sh", BASES),
+        'bash basecount.sh{ENTER}', 'dna/seq2.fasta{ENTER}',
+        typed("checkfile.sh", CHECK),
+        'bash checkfile.sh{ENTER}', 'patients.txt{ENTER}',
+        'bash checkfile.sh{ENTER}', 'results{ENTER}',
+    ]),
+    # Everything done with her own file, folder and patient names, the file tests in another order.
+    "meena_r": dict(cols=60, project="bio-lab-2026", setup=MYGENOME, steps=[
+        'cd mygenome{ENTER}',
+        typed("register.sh", VISITS.replace("visits.txt", "register.txt").replace("Ravi 110", "Latha 101").replace("Meena 95", "Kumar 99")),
+        'bash register.sh{ENTER}', 'Nila{ENTER}', '140{ENTER}',
+        typed("ward.sh", READPAT.replace("patients.txt", "ward.txt")),
+        'bash ward.sh{ENTER}',
+        typed("letters.sh", BASES),
+        'bash letters.sh{ENTER}', 'genes/brca1.fasta{ENTER}',
+        typed("torna.sh", RNA.replace("results/", "output/")),
+        'bash torna.sh{ENTER}', 'genes/tp53.fasta{ENTER}',
+        typed("isit.sh", CHECK),
+        'bash isit.sh{ENTER}', 'nothing.txt{ENTER}',
+        'bash isit.sh{ENTER}', 'genes{ENTER}',
+        'bash isit.sh{ENTER}', 'ward.txt{ENTER}',
+    ]),
+},
+# Test recordings only (tools/logs/fixtures), for the script programs of Experiments 6 and 7.
+"exp06t": {
     "priya_s": dict(cols=100, project="", steps=[
         'mkdir -p ~/biolab/dna; cd ~/biolab{ENTER}',
         'touch dna/seq1.fasta dna/seq2.fasta{ENTER}',
@@ -389,7 +855,7 @@ SCENARIOS = {"exp01": {
         'bash wild.sh{ENTER}',                                # runs, but prints something else
     ]),
 },
-"exp07": {
+"exp07t": {
     "arun_k": dict(cols=80, project="", steps=[
         'cat > pulse.sh{ENTER}read -p "Enter pulse rate (beats per minute): " pulse{ENTER}if [ $pulse -gt 100 ]{ENTER}then{ENTER}echo "Pulse is high - please rest and check again."{ENTER}fi{ENTER}echo "Thank you."{ENTER}{^D}',
         'bash pulse.sh{ENTER}', '{ENTER}',                    # nothing typed: [: -gt: unary operator expected
@@ -445,6 +911,7 @@ def wait_for(fd, end, limit=900):
 
 def main(exp, name, out_path):
     sc = SCENARIOS[exp][name]
+    rec = exp.rstrip("t") + ".txt"                           # exp06t (a test recording) is recorded as exp06.txt
     home = os.path.expanduser("~")
     rc = os.path.join(home, ".bashrc")
     if "__fh_proj" not in open(rc).read():
@@ -461,18 +928,19 @@ def main(exp, name, out_path):
         env["DEVSHELL_PROJECT_ID"] = sc["project"]
     pid, fd = pty.fork()
     if pid == 0:
+        signal.signal(signal.SIGINT, signal.SIG_DFL)         # started with & by make_sample_logs.sh: Ctrl+C would be ignored
         os.chdir(home)
         os.execve("/bin/bash", ["bash", "-i"], env)
     fcntl.ioctl(fd, termios.TIOCSWINSZ, struct.pack("HHHH", 30, sc["cols"], 0, 0))
     drain(fd, 0.8)
-    steps = ["mkdir -p ~/records{ENTER}", f"script ~/records/{exp}.txt{{ENTER}}"] + sc["steps"] + ["exit{ENTER}", "exit{ENTER}"]
+    steps = ["mkdir -p ~/records{ENTER}", "script ~/records/" + rec + "{ENTER}"] + sc["steps"] + ["exit{ENTER}", "exit{ENTER}"]
     for step in steps:
         for kind, k in keys_of(step):
             if kind in ("WAIT", "ASK"):
                 wait_for(fd, rb"\$ $" if kind == "WAIT" else rb"\? ?$")
                 continue
             os.write(fd, k.encode())
-            time.sleep(0.05 if kind == "key" else 0.15)
+            time.sleep(0.02 if kind == "key" else 0.15)
             if k != "\r":                    # what follows Enter is left for {WAIT} to see
                 drain(fd, 0.02, 0.2)
         drain(fd, 0.5)
@@ -480,7 +948,7 @@ def main(exp, name, out_path):
         os.waitpid(pid, 0)
     except ChildProcessError:
         pass
-    log = open(os.path.join(home, "records", exp + ".txt"), "rb").read()
+    log = open(os.path.join(home, "records", rec), "rb").read()
     log = re.sub(rb"(https://[^\s?]+)\?[^\s\x1b]+", rb"\1?...", log)      # wget shows signed download links: keep the keys out of the repo
     with open(out_path, "wb") as f:
         f.write(log)

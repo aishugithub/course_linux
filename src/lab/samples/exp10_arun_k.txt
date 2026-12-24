@@ -1,0 +1,82 @@
+Script started on 2026-12-24 13:12:05+05:30 [TERM="xterm-256color" TTY="/dev/pts/0" COLUMNS="80" LINES="30"]
+[?2004h]0;arun_k@cloudshell: ~[01;32marun_k@cloudshell[00m:[01;34m~[00m[01;33m[00m$ cd biolab
+[?2004l[?2004h]0;arun_k@cloudshell: ~/biolab[01;32marun_k@cloudshell[00m:[01;34m~/biolab[00m[01;33m[00m$ cat > visits.sh
+[?2004l#!/bin/bash
+echo "Patient visit log" > visits.txt
+echo "Ravi 110" >> visits.txt
+echo "Meena 95" >> visits.txt
+read -p "Enter patient name: " name
+read -p "Enter fasting sugar: " sugar
+echo "$name $sugar" >> visits.txt
+echo "Saved. The file now contains:"
+cat visits.txt
+[?2004h]0;arun_k@cloudshell: ~/biolab[01;32marun_k@cloudshell[00m:[01;34m~/biolab[00m[01;33m[00m$ bash visits.sh
+[?2004lEnter patient name: John
+Enter fasting sugar: 210
+Saved. The file now contains:
+Patient visit log
+Ravi 110
+Meena 95
+John 210
+[?2004h]0;arun_k@cloudshell: ~/biolab[01;32marun_k@cloudshell[00m:[01;34m~/biolab[00m[01;33m[00m$ cat > readpat.sh
+[?2004l#!/bin/bash
+while read name age blood sugar
+do
+echo "$name : fasting sugar $sugar"
+done < patient.txt
+[?2004h]0;arun_k@cloudshell: ~/biolab[01;32marun_k@cloudshell[00m:[01;34m~/biolab[00m[01;33m[00m$ bash readpat.sh
+[?2004lreadpat.sh: line 5: patient.txt: No such file or directory
+[?2004h]0;arun_k@cloudshell: ~/biolab[01;32marun_k@cloudshell[00m:[01;34m~/biolab[00m[01;33m[00m$ cat > readpat.sh
+[?2004l#!/bin/bash
+while read name age blood sugar
+do
+echo "$name : fasting sugar $sugar"
+done < patients.txt
+[?2004h]0;arun_k@cloudshell: ~/biolab[01;32marun_k@cloudshell[00m:[01;34m~/biolab[00m[01;33m[00m$ bash readpat.sh
+[?2004lRavi : fasting sugar 110
+Meena : fasting sugar 95
+Arun : fasting sugar 160
+Sara : fasting sugar 88
+John : fasting sugar 210
+Devi : fasting sugar 130
+[?2004h]0;arun_k@cloudshell: ~/biolab[01;32marun_k@cloudshell[00m:[01;34m~/biolab[00m[01;33m[00m$ cat > basecount.sh
+[?2004l#!/bin/bash
+read -p "Enter FASTA file name: " file
+seq=$(grep -v ">" $file | tr -d '\n')
+echo "Sequence : $seq"
+echo "Length   : ${#seq}"
+for b in A T G C
+do
+n=$(echo $seq | grep -o $b | wc -l)
+echo "$b : $n"
+done
+[?2004h]0;arun_k@cloudshell: ~/biolab[01;32marun_k@cloudshell[00m:[01;34m~/biolab[00m[01;33m[00m$ bash basecount.sh
+[?2004lEnter FASTA file name: dna/seq2.fasta
+Sequence : ATGAAACCCGGGTTTTAG
+Length   : 18
+A : 5
+T : 5
+G : 5
+C : 3
+[?2004h]0;arun_k@cloudshell: ~/biolab[01;32marun_k@cloudshell[00m:[01;34m~/biolab[00m[01;33m[00m$ cat > checkfile.sh
+[?2004l#!/bin/bash
+read -p "Enter a file or folder name: " name
+if [ -f $name ]
+then
+echo "$name is a regular file."
+elif [ -d $name ]
+then
+echo "$name is a directory."
+else
+echo "$name does not exist."
+fi
+[?2004h]0;arun_k@cloudshell: ~/biolab[01;32marun_k@cloudshell[00m:[01;34m~/biolab[00m[01;33m[00m$ bash checkfile.sh
+[?2004lEnter a file or folder name: patients.txt
+patients.txt is a regular file.
+[?2004h]0;arun_k@cloudshell: ~/biolab[01;32marun_k@cloudshell[00m:[01;34m~/biolab[00m[01;33m[00m$ bash checkfile.sh
+[?2004lEnter a file or folder name: results
+results is a directory.
+[?2004h]0;arun_k@cloudshell: ~/biolab[01;32marun_k@cloudshell[00m:[01;34m~/biolab[00m[01;33m[00m$ exit
+[?2004lexit
+
+Script done on 2026-12-24 13:12:59+05:30 [COMMAND_EXIT_CODE="0"]

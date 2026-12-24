@@ -1,0 +1,61 @@
+Script started on 2026-12-24 13:11:17+05:30 [TERM="xterm-256color" TTY="/dev/pts/2" COLUMNS="80" LINES="30"]
+[?2004h]0;arun_k@cloudshell: ~[01;32marun_k@cloudshell[00m:[01;34m~[00m[01;33m[00m$ cd biolab
+[?2004l[?2004h]0;arun_k@cloudshell: ~/biolab[01;32marun_k@cloudshell[00m:[01;34m~/biolab[00m[01;33m[00m$ cat > welcome.sh
+[?2004l#!/bin/bash
+welcome() {
+echo "Welcome to the Bioinformatics Linux Lab"
+}
+welcome
+echo "Calling the function twice:"
+welcome
+welcome
+[?2004h]0;arun_k@cloudshell: ~/biolab[01;32marun_k@cloudshell[00m:[01;34m~/biolab[00m[01;33m[00m$ bash welcome.sh
+[?2004lWelcome to the Bioinformatics Linux Lab
+Calling the function twice:
+Welcome to the Bioinformatics Linux Lab
+Welcome to the Bioinformatics Linux Lab
+[?2004h]0;arun_k@cloudshell: ~/biolab[01;32marun_k@cloudshell[00m:[01;34m~/biolab[00m[01;33m[00m$ cat > patient.sh
+[?2004l#!/bin/bash
+patient_card() {
+echo "Name : $1"
+echo "Age  : $2"
+echo "Ward : $3"
+patient_card Ravi 45 "Cardiology"
+patient_card Meena 30 "General"
+[?2004h]0;arun_k@cloudshell: ~/biolab[01;32marun_k@cloudshell[00m:[01;34m~/biolab[00m[01;33m[00m$ bash patient.sh
+[?2004lpatient.sh: line 8: syntax error: unexpected end of file
+[?2004h]0;arun_k@cloudshell: ~/biolab[01;32marun_k@cloudshell[00m:[01;34m~/biolab[00m[01;33m[00m$ cat > patient.sh
+[?2004l#!/bin/bash
+patient_card() {
+echo "Name : $1"
+echo "Age  : $2"
+echo "Ward : $3"
+}
+patient_card Ravi 45 "Cardiology"
+patient_card Meena 30 "General"
+[?2004h]0;arun_k@cloudshell: ~/biolab[01;32marun_k@cloudshell[00m:[01;34m~/biolab[00m[01;33m[00m$ bash patient.sh
+[?2004lName : Ravi
+Age  : 45
+Ward : Cardiology
+Name : Meena
+Age  : 30
+Ward : General
+[?2004h]0;arun_k@cloudshell: ~/biolab[01;32marun_k@cloudshell[00m:[01;34m~/biolab[00m[01;33m[00m$ cat > bmifunc.sh
+[?2004l#!/bin/bash
+bmi() {
+echo "scale=2; $1 / ($2 * $2)" | bc
+}
+read -p "Enter weight in kg: " w
+read -p "Enter height in metres: " h
+result=$(bmi $w $h)
+echo "BMI = $result"
+[?2004h]0;arun_k@cloudshell: ~/biolab[01;32marun_k@cloudshell[00m:[01;34m~/biolab[00m[01;33m[00m$ bash bmifunc.sh
+[?2004lEnter weight in kg: 70
+Enter height in metres: 1,7
+(standard_in) 1: syntax error
+(standard_in) 1: syntax error
+BMI = 
+[?2004h]0;arun_k@cloudshell: ~/biolab[01;32marun_k@cloudshell[00m:[01;34m~/biolab[00m[01;33m[00m$ exit
+[?2004lexit
+
+Script done on 2026-12-24 13:11:53+05:30 [COMMAND_EXIT_CODE="0"]

@@ -1,0 +1,93 @@
+Script started on 2026-12-24 13:12:05+05:30 [TERM="xterm-256color" TTY="/dev/pts/2" COLUMNS="60" LINES="30"]
+[?2004h]0;meena_r@cloudshell: ~[01;32mmeena_r@cloudshell[00m:[01;34m~[00m[01;33m (bio-lab-2026)[00m$ cd mygenome
+[?2004l[?2004h]0;meena_r@cloudshell: ~/mygenome[01;32mmeena_r@cloudshell[00m:[01;34m~/mygenome[00m[01;33m (bio-lab-2026)[00m$ cat > register .sh
+[?2004l#!/bin/bash
+echo "Patient visit log" > register.txt
+echo "Latha 101" >> register.txt
+echo "Kumar 99" >> register.txt
+read -p "Enter patient name: " name
+read -p "Enter fasting sugar: " sugar
+echo "$name $sugar" >> register.txt
+echo "Saved. The file now contains:"
+cat register.txt
+[?2004h]0;meena_r@cloudshell: ~/mygenome[01;32mmeena_r@cloudshell[00m:[01;34m~/mygenome[00m[01;33m (bio-lab-2026)[00m$ bash register. sh
+[?2004lEnter patient name: Nila
+Enter fasting sugar: 140
+Saved. The file now contains:
+Patient visit log
+Latha 101
+Kumar 99
+Nila 140
+[?2004h]0;meena_r@cloudshell: ~/mygenome[01;32mmeena_r@cloudshell[00m:[01;34m~/mygenome[00m[01;33m (bio-lab-2026)[00m$ cat > ward.sh
+[?2004l#!/bin/bash
+while read name age blood sugar
+do
+echo "$name : fasting sugar $sugar"
+done < ward.txt
+[?2004h]0;meena_r@cloudshell: ~/mygenome[01;32mmeena_r@cloudshell[00m:[01;34m~/mygenome[00m[01;33m (bio-lab-2026)[00m$ bash ward.sh
+[?2004lLatha : fasting sugar 101
+Kumar : fasting sugar 99
+Nila : fasting sugar 140
+[?2004h]0;meena_r@cloudshell: ~/mygenome[01;32mmeena_r@cloudshell[00m:[01;34m~/mygenome[00m[01;33m (bio-lab-2026)[00m$ cat > letters. sh
+[?2004l#!/bin/bash
+read -p "Enter FASTA file name: " file
+seq=$(grep -v ">" $file | tr -d '\n')
+echo "Sequence : $seq"
+echo "Length   : ${#seq}"
+for b in A T G C
+do
+n=$(echo $seq | grep -o $b | wc -l)
+echo "$b : $n"
+done
+[?2004h]0;meena_r@cloudshell: ~/mygenome[01;32mmeena_r@cloudshell[00m:[01;34m~/mygenome[00m[01;33m (bio-lab-2026)[00m$ bash letters.s h
+[?2004lEnter FASTA file name: genes/brca1.fasta
+Sequence : ATGGATTTATCTGCTCTTCG
+Length   : 20
+A : 3
+T : 9
+G : 4
+C : 4
+[?2004h]0;meena_r@cloudshell: ~/mygenome[01;32mmeena_r@cloudshell[00m:[01;34m~/mygenome[00m[01;33m (bio-lab-2026)[00m$ cat > torna.sh [A[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[Kh
+[?2004l#!/bin/bash
+read -p "Enter FASTA file name: " file
+title=$(grep ">" $file)
+dna=$(grep -v ">" $file)
+rna=$(echo $dna | tr T U)
+echo "DNA : $dna"
+echo "RNA : $rna"
+echo "$title (RNA)" > output/rna.fasta
+echo "$rna" >> output/rna.fasta
+echo "Saved output/rna.fasta:"
+cat output/rna.fasta
+[?2004h]0;meena_r@cloudshell: ~/mygenome[01;32mmeena_r@cloudshell[00m:[01;34m~/mygenome[00m[01;33m (bio-lab-2026)[00m$ bash torna.sh
+[?2004lEnter FASTA file name: genes/tp53.fasta
+DNA : ATGGAGGAGCCGCAGTCAGA
+RNA : AUGGAGGAGCCGCAGUCAGA
+Saved output/rna.fasta:
+>TP53 part of a gene (RNA)
+AUGGAGGAGCCGCAGUCAGA
+[?2004h]0;meena_r@cloudshell: ~/mygenome[01;32mmeena_r@cloudshell[00m:[01;34m~/mygenome[00m[01;33m (bio-lab-2026)[00m$ cat > isit.sh
+[?2004l#!/bin/bash
+read -p "Enter a file or folder name: " name
+if [ -f $name ]
+then
+echo "$name is a regular file."
+elif [ -d $name ]
+then
+echo "$name is a directory."
+else
+echo "$name does not exist."
+fi
+[?2004h]0;meena_r@cloudshell: ~/mygenome[01;32mmeena_r@cloudshell[00m:[01;34m~/mygenome[00m[01;33m (bio-lab-2026)[00m$ bash isit.sh
+[?2004lEnter a file or folder name: nothing.txt
+nothing.txt does not exist.
+[?2004h]0;meena_r@cloudshell: ~/mygenome[01;32mmeena_r@cloudshell[00m:[01;34m~/mygenome[00m[01;33m (bio-lab-2026)[00m$ bash isit.sh
+[?2004lEnter a file or folder name: genes
+genes is a directory.
+[?2004h]0;meena_r@cloudshell: ~/mygenome[01;32mmeena_r@cloudshell[00m:[01;34m~/mygenome[00m[01;33m (bio-lab-2026)[00m$ bash isit.sh
+[?2004lEnter a file or folder name: ward.txt
+ward.txt is a regular file.
+[?2004h]0;meena_r@cloudshell: ~/mygenome[01;32mmeena_r@cloudshell[00m:[01;34m~/mygenome[00m[01;33m (bio-lab-2026)[00m$ exit
+[?2004lexit
+
+Script done on 2026-12-24 13:13:09+05:30 [COMMAND_EXIT_CODE="0"]

@@ -1,10 +1,10 @@
 #!/bin/bash
 # Makes the demo's sample session logs in WSL (run from Windows):
 #   wsl.exe -u root -e bash tools/logs/make_sample_logs.sh exp02        one experiment
-#   wsl.exe -u root -e bash tools/logs/make_sample_logs.sh exp06 exp07  test recordings
+#   wsl.exe -u root -e bash tools/logs/make_sample_logs.sh exp06t exp07t  test recordings
 # Creates throwaway Linux users (made-up demo names), drives a real bash under `script` as each
 # one (drive_session.py), copies the logs out, then deletes the users and their home folders again.
-# exp06 and exp07 so far go to tools/logs/fixtures (tests only); the others to src/lab/samples.
+# exp06t and exp07t go to tools/logs/fixtures (tests only); the others to src/lab/samples.
 set -e
 here="$(cd "$(dirname "$0")" && pwd)"
 [ $# -gt 0 ] || { echo "Which experiment? For example: make_sample_logs.sh exp02"; exit 1; }
@@ -12,8 +12,8 @@ cp "$here/drive_session.py" /tmp/fh_drive_session.py
 chmod 644 /tmp/fh_drive_session.py
 for exp in "$@"; do
   case "$exp" in
-    exp06) out="$here/fixtures"; users="priya_s" ;;
-    exp07) out="$here/fixtures"; users="arun_k" ;;
+    exp06t) out="$here/fixtures"; users="priya_s" ;;
+    exp07t) out="$here/fixtures"; users="arun_k" ;;
     *)     out="$here/../../src/lab/samples"; users="priya_s arun_k meena_r" ;;
   esac
   mkdir -p "$out"

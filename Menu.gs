@@ -1,12 +1,17 @@
-// The Foothold menu in the course Sheet (the Java site had it in ClassDashboard.gs, which the
-// Linux lab does not use: it has no lessons, only lab experiments).
-// NOT ADAPTED OR TESTED FOR THE LINUX LAB YET: the backend comes after the professor approves the demo.
+// ============================================================
+//  MENU.GS - the Foothold menu in the course Sheet.
+//  Same Apps Script project as Code.gs; script file name: Menu.
+// ============================================================
 function onOpen() {
   SpreadsheetApp.getUi().createMenu('Foothold')
     .addItem('Lab dashboard', 'openLabDashboard')                // LabDashboard.gs
+    .addItem('Admin console', 'openAdminConsole')                // Admin.gs
     .addSeparator()
     .addItem("Reset a student's password", 'menuResetPassword')  // Passwords.gs
-    .addItem('Admin console', 'openAdminConsole')                // Admin.gs
+    .addItem('Make a teacher account\u2026', 'menuMakeTeacher')     // Passwords.gs
+    .addItem('Remove teacher access\u2026', 'menuRemoveTeacher')    // Passwords.gs
+    .addSeparator()
     .addItem('Add a class roster tab', 'addRosterTabFromMenu')   // Roster.gs
+    .addItem('Set up the lab tabs and the Drive folder', 'menuSetupLab')   // LabRecords.gs
     .addToUi();
 }

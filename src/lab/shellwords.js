@@ -8,7 +8,8 @@ const OPS = ["2>>", "2>", ">>", "&&", "||", "|", ">", "<", ";", "&"];
 export function shellWords(line) {
   const out = [];
   let cur = null;
-  const s = String(line || "");
+  // Sums: $((a + b)), $(( a+b )) and $(($a + $b)) read the same.
+  const s = String(line || "").replace(/\(\(([^()]*)\)\)/g, (m, x) => `((${x.replace(/\s+/g, "").replace(/\$(?=[A-Za-z_])/g, "")}))`);
   const start = () => { if (!cur) cur = { t: "", q: false }; };
   const end = () => { if (cur) { out.push(cur); cur = null; } };
   for (let i = 0; i < s.length; i++) {
@@ -33,7 +34,8 @@ export function shellWords(line) {
 }
 
 // Commands whose words starting with "-" are not options (echo prints them, expr does sums).
-const NO_OPTIONS = new Set(["echo", "expr", "printf"]);
+// In a test ([ $x -gt 5 ]) the place of -gt matters, so it stays among the words.
+const NO_OPTIONS = new Set(["echo", "expr", "printf", "if", "elif", "while", "until", "[", "[[", "test"]);
 const LONG = { "--all": "a", "--almost-all": "A", "--human-readable": "h", "--kernel-name": "s", "--recursive": "R", "--parents": "p", "--interactive": "i", "--verbose": "v", "--force": "f",
   "--ignore-case": "i", "--count": "c", "--numeric-sort": "n", "--summarize": "s", "--version": "V", "--yes": "y", "--quiet": "q" };
 // Options that take a value: sort -k2 = sort -k 2 = -k "2". They are kept as "k=2".
@@ -87,11 +89,11 @@ export const sameSet = (a, b) => a.size === b.size && [...a].every((x) => b.has(
 // results/ and ./results name the same place as results.
 export const tidyPath = (t) => (t.length > 1 ? t.replace(/(.)\/+$/, "$1") : t).replace(/^\.\/(?=.)/, "");
 
-// A bare * is a wildcard; a quoted or escaped * is the multiply sign. Everything else: text only.
-export const sameWord = (a, b) => !!a.op === !!b.op && tidyPath(a.t) === tidyPath(b.t) && (a.t !== "*" || a.q === b.q);
+// A bare * or ? is a wildcard; a quoted or escaped * is only a sign. Everything else: text only.
+export const sameWord = (a, b) => !!a.op === !!b.op && tidyPath(a.t) === tidyPath(b.t) && (!/^[^\s$]*[*?][^\s$]*$/.test(a.t) || a.q === b.q);
 
 // What echo prints, with > and >> told apart from the same signs inside quotes.
-const echoText = (args) => args.map((w, i) => (w.op ? "\u0001" + w.t : args[i - 1]?.op ? tidyPath(w.t) : w.t)).join(" ");
+const echoText = (args) => args.map((w, i) => (w.op ? "\u0001" + w.t : args[i - 1] && args[i - 1].op ? tidyPath(w.t) : w.t)).join(" ");
 
 function samePart(a, b) {
   if (!a || !b || a.cmd !== b.cmd || !sameSet(a.opts, b.opts)) return false;

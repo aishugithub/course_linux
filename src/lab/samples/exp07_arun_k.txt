@@ -1,0 +1,73 @@
+Script started on 2026-12-24 13:04:51+05:30 [TERM="xterm-256color" TTY="/dev/pts/2" COLUMNS="80" LINES="30"]
+[?2004h]0;arun_k@cloudshell: ~[01;32marun_k@cloudshell[00m:[01;34m~[00m[01;33m[00m$ cd biolab
+[?2004l[?2004h]0;arun_k@cloudshell: ~/biolab[01;32marun_k@cloudshell[00m:[01;34m~/biolab[00m[01;33m[00m$ cat > pulse.sh
+[?2004l#!/bin/bash
+read -p "Enter pulse rate (beats per minute): " pulse
+if [$pulse -gt 100]
+then
+echo "Pulse is high - please rest and check again."
+fi
+echo "Thank you."
+[?2004h]0;arun_k@cloudshell: ~/biolab[01;32marun_k@cloudshell[00m:[01;34m~/biolab[00m[01;33m[00m$ bash pulse.sh
+[?2004lEnter pulse rate (beats per minute): 120
+pulse.sh: line 3: [120: command not found
+Thank you.
+[?2004h]0;arun_k@cloudshell: ~/biolab[01;32marun_k@cloudshell[00m:[01;34m~/biolab[00m[01;33m[00m$ cat > pulse.sh
+[?2004l#!/bin/bash
+read -p "Enter pulse rate (beats per minute): " pulse
+if [ $pulse -gt 100 ]
+then
+echo "Pulse is high - please rest and check again."
+fi
+echo "Thank you."
+[?2004h]0;arun_k@cloudshell: ~/biolab[01;32marun_k@cloudshell[00m:[01;34m~/biolab[00m[01;33m[00m$ bash pulse.sh
+[?2004lEnter pulse rate (beats per minute): 120
+Pulse is high - please rest and check again.
+Thank you.
+[?2004h]0;arun_k@cloudshell: ~/biolab[01;32marun_k@cloudshell[00m:[01;34m~/biolab[00m[01;33m[00m$ bash pulse.sh
+[?2004lEnter pulse rate (beats per minute): 70
+Thank you.
+[?2004h]0;arun_k@cloudshell: ~/biolab[01;32marun_k@cloudshell[00m:[01;34m~/biolab[00m[01;33m[00m$ cat > bmi.sh
+[?2004l#!/bin/bash
+read -p "Enter weight in kg: " w
+read -p "Enter height in metres: " h
+bmi=$(echo "scale=2; $w / ($h * $h)" | bc)
+echo "BMI = $bmi"
+if [ $(echo "$bmi < 25" | bc) -eq 1 ]
+then
+echo "Normal range"
+else
+echo "Above the normal range"
+fi
+[?2004h]0;arun_k@cloudshell: ~/biolab[01;32marun_k@cloudshell[00m:[01;34m~/biolab[00m[01;33m[00m$ bash bmi.sh
+[?2004lEnter weight in kg: 60
+Enter height in metres: 1.7
+BMI = 20.76
+Normal range
+[?2004h]0;arun_k@cloudshell: ~/biolab[01;32marun_k@cloudshell[00m:[01;34m~/biolab[00m[01;33m[00m$ cat > bp.sh
+[?2004l#!/bin/bash
+read -p "Enter systolic pressure (mm Hg): " sys
+read -p "Enter diastolic pressure (mm Hg): " dia
+if [ $sys -ge 140 ]
+then
+echo "Blood pressure: HIGH"
+else
+if [ $dia -lt 60 ]
+then
+echo "Blood pressure: LOW"
+else
+echo "Blood pressure: NORMAL"
+fi
+fi
+[?2004h]0;arun_k@cloudshell: ~/biolab[01;32marun_k@cloudshell[00m:[01;34m~/biolab[00m[01;33m[00m$ bash bp.sh
+[?2004lEnter systolic pressure (mm Hg): 160
+Enter diastolic pressure (mm Hg): 100
+Blood pressure: HIGH
+[?2004h]0;arun_k@cloudshell: ~/biolab[01;32marun_k@cloudshell[00m:[01;34m~/biolab[00m[01;33m[00m$ bash bp.sh
+[?2004lEnter systolic pressure (mm Hg): 120
+Enter diastolic pressure (mm Hg): 80
+Blood pressure: NORMAL
+[?2004h]0;arun_k@cloudshell: ~/biolab[01;32marun_k@cloudshell[00m:[01;34m~/biolab[00m[01;33m[00m$ exit
+[?2004lexit
+
+Script done on 2026-12-24 13:05:41+05:30 [COMMAND_EXIT_CODE="0"]

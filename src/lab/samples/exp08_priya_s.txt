@@ -1,0 +1,71 @@
+Script started on 2026-12-24 13:10:29+05:30 [TERM="xterm-256color" TTY="/dev/pts/0" COLUMNS="100" LINES="30"]
+[?2004h]0;priya_s@cloudshell: ~[01;32mpriya_s@cloudshell[00m:[01;34m~[00m[01;33m[00m$ cd ~/biolab
+[?2004l[?2004h]0;priya_s@cloudshell: ~/biolab[01;32mpriya_s@cloudshell[00m:[01;34m~/biolab[00m[01;33m[00m$ cat > table.sh
+[?2004l#!/bin/bash
+read -p "Enter a number: " n
+for i in 1 2 3 4 5 6 7 8 9 10
+do
+echo "$n x $i = $((n * i))"
+[?2004h]0;priya_s@cloudshell: ~/biolab[01;32mpriya_s@cloudshell[00m:[01;34m~/biolab[00m[01;33m[00m$ bash table.sh
+[?2004lEnter a number: 7
+table.sh: line 6: syntax error: unexpected end of file
+[?2004h]0;priya_s@cloudshell: ~/biolab[01;32mpriya_s@cloudshell[00m:[01;34m~/biolab[00m[01;33m[00m$ cat > table.sh
+[?2004l#!/bin/bash
+read -p "Enter a number: " n
+for i in 1 2 3 4 5 6 7 8 9 10
+do
+echo "$n x $i = $((n * i))"
+done
+[?2004h]0;priya_s@cloudshell: ~/biolab[01;32mpriya_s@cloudshell[00m:[01;34m~/biolab[00m[01;33m[00m$ bash table.sh
+[?2004lEnter a number: 7
+7 x 1 = 7
+7 x 2 = 14
+7 x 3 = 21
+7 x 4 = 28
+7 x 5 = 35
+7 x 6 = 42
+7 x 7 = 49
+7 x 8 = 56
+7 x 9 = 63
+7 x 10 = 70
+[?2004h]0;priya_s@cloudshell: ~/biolab[01;32mpriya_s@cloudshell[00m:[01;34m~/biolab[00m[01;33m[00m$ cat > growth.sh
+[?2004l#!/bin/bash
+cells=100
+hour=0
+while [ $hour -le 5 ]
+do
+echo "Hour $hour : $cells cells"
+cells=$((cells * 2))
+hour=$((hour + 1))
+done
+echo "After 6 hours the culture has $cells cells."
+[?2004h]0;priya_s@cloudshell: ~/biolab[01;32mpriya_s@cloudshell[00m:[01;34m~/biolab[00m[01;33m[00m$ bash growth.sh
+[?2004lHour 0 : 100 cells
+Hour 1 : 200 cells
+Hour 2 : 400 cells
+Hour 3 : 800 cells
+Hour 4 : 1600 cells
+Hour 5 : 3200 cells
+After 6 hours the culture has 6400 cells.
+[?2004h]0;priya_s@cloudshell: ~/biolab[01;32mpriya_s@cloudshell[00m:[01;34m~/biolab[00m[01;33m[00m$ cat > codon.sh
+[?2004l#!/bin/bash
+read -p "Enter a codon (e.g. ATG): " codon
+case $codon in
+ATG) echo "Methionine - the START codon" ;;
+TTT|TTC) echo "Phenylalanine" ;;
+TAA|TAG|TGA) echo "STOP codon" ;;
+*) echo "Not in our small table" ;;
+esac
+[?2004h]0;priya_s@cloudshell: ~/biolab[01;32mpriya_s@cloudshell[00m:[01;34m~/biolab[00m[01;33m[00m$ bash codon.sh
+[?2004lEnter a codon (e.g. ATG): ATG
+Methionine - the START codon
+[?2004h]0;priya_s@cloudshell: ~/biolab[01;32mpriya_s@cloudshell[00m:[01;34m~/biolab[00m[01;33m[00m$ bash codon.sh
+[?2004lEnter a codon (e.g. ATG): TAA
+STOP codon
+[?2004h]0;priya_s@cloudshell: ~/biolab[01;32mpriya_s@cloudshell[00m:[01;34m~/biolab[00m[01;33m[00m$ bash codon.sh
+[?2004lEnter a codon (e.g. ATG): atg
+Not in our small table
+[?2004h]0;priya_s@cloudshell: ~/biolab[01;32mpriya_s@cloudshell[00m:[01;34m~/biolab[00m[01;33m[00m$ exit
+[?2004lexit
+
+Script done on 2026-12-24 13:11:09+05:30 [COMMAND_EXIT_CODE="0"]

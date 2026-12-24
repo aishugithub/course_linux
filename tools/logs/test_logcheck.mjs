@@ -168,9 +168,9 @@ assert.equal(r.project, "bio-lab-2026");
 assert.deepEqual(status([["~", "bash Miniforge3-Linux-x86_64.sh -b -p ~/miniforge3 > install.log", "ERROR: File or directory already exists: '/home/t/miniforge3'"]], exp5), ["done"]);
 assert.deepEqual(status([["~", "conda install -y -q seqkit", "PackagesNotFoundError: The following packages are not available from current channels:"]], exp5), ["retry"]);
 
-// ── Script programs (Experiments 6 and 7), recorded in WSL ──
+// ── Script programs: test recordings (a changed wording, both branches of an if) ──
 const fixture = (f) => fs.readFileSync(new URL("./fixtures/" + f, import.meta.url), "utf8");
-r = checkLog(fixture("exp06_priya_s.txt"), LAB_PROGRAMS[5]);
+r = checkLog(fixture("exp06t_priya_s.txt"), LAB_PROGRAMS[5]);
 show("exp06 priya_s", r);
 assert.deepEqual(r.programs.map((p) => p.complete), [true, true, false, false]);
 assert.deepEqual(r.runs.filter((x) => x.line === "bash first.sh").map((x) => x.status), ["retry", "done"]);   // missing quote, then right
@@ -178,11 +178,46 @@ assert.deepEqual(r.runs.filter((x) => x.line === "./first.sh").map((x) => x.stat
 assert.equal(line(r, "nano first.sh").status, "prep");
 assert.equal(line(r, "bash wild.sh").status, "differs");                // ran, but not the manual's output
 assert.equal(r.programs[3].differs, true);
-r = checkLog(fixture("exp07_arun_k.txt"), LAB_PROGRAMS[6]);
+r = checkLog(fixture("exp07t_arun_k.txt"), LAB_PROGRAMS[6]);
 show("exp07 arun_k", r);
 assert.equal(r.programs[0].complete, true);                             // both branches of the if reached
 assert.deepEqual(r.runs.filter((x) => x.line === "bash pulse.sh").map((x) => x.status), ["retry", "done", "done"]);
 assert.deepEqual(r.programs[1].commands.map((c) => !!c.run), [false, true]);   // "Above the normal range" twice, never "Normal range"
+
+// ── Experiments 6 to 10: the page's sample logs, recorded in a real bash ──
+const lab = (no, who) => { const f = `exp${String(no).padStart(2, "0")}_${who}`; const x = checkLog(read(f + ".txt"), LAB_PROGRAMS[no - 1], { labDay: "2026-12-24" }); show(f, x); assert.equal(x.user, who); assert.equal(x.warnings.length, 0); return x; };
+const runsOf = (x, l) => x.runs.filter((y) => y.line === l).map((y) => y.status);
+const done = (x) => x.programs.map((p) => p.complete);
+// Priya finishes everything after a few slips; Meena uses her own file names, in a narrow window, without a retry.
+for (const [no, retries] of [[6, 3], [7, 1], [8, 1], [9, 1], [10, 1]]) {
+  const p = lab(no, "priya_s"), m = lab(no, "meena_r");
+  assert.equal(p.programsDone, p.programs.length);
+  assert.equal(p.retries, retries);
+  assert.deepEqual(p.ownNames, []);
+  assert.equal(m.programsDone, m.programs.length);
+  assert.equal(m.retries, 0);
+  assert.equal(m.ownNames.length, m.programs.length);
+  assert.equal(m.project, "bio-lab-2026");
+}
+// Arun leaves some programs unfinished.
+r = lab(6, "arun_k");
+assert.deepEqual(done(r), [false, true, false, false]);
+assert.deepEqual(missing(r)[0], ["./hello.sh"]);                        // no chmod, so permission denied
+assert.deepEqual(runsOf(r, "bash arith.sh"), ["retry"]);
+r = lab(7, "arun_k");
+assert.deepEqual(done(r), [true, false, false, false]);
+assert.deepEqual(runsOf(r, "bash pulse.sh"), ["retry", "done", "done"]);
+assert.deepEqual(missing(r).map((x) => x.length), [0, 1, 1, 4]);        // one answer of the BMI and of the pressure script not reached
+r = lab(8, "arun_k");
+assert.deepEqual(done(r), [true, true, false]);
+assert.deepEqual(runsOf(r, "bash growth.sh"), ["retry", "done"]);
+r = lab(9, "arun_k");
+assert.deepEqual(done(r), [true, true, false, false]);
+assert.deepEqual(runsOf(r, "bash patient.sh"), ["retry", "done"]);
+r = lab(10, "arun_k");
+assert.deepEqual(done(r), [true, true, true, false, false]);
+assert.deepEqual(runsOf(r, "bash readpat.sh"), ["retry", "done"]);
+assert.ok(runsOf(checkLog(read("exp08_meena_r.txt"), LAB_PROGRAMS[7]), "bash amino.sh").includes("differs"));   // same script, a result the manual does not have
 
 // Every script program passes on the manual's own tested wording, and every command program on its own commands.
 for (const e of LAB_PROGRAMS) {

@@ -13,9 +13,13 @@
 //  - Change password: a signed-in student changes their own password.
 //  - Teacher reset: Foothold → Reset a student's password (Sheet menu) sets a
 //    temporary password. The student must choose a new one at next sign-in.
+//  - Teacher accounts (2026-12-17): Foothold → Make a teacher account… and
+//    Remove teacher access… set or clear the Students tab's Role column
+//    (Code.gs). A teacher account sees every gate open and every answer.
 //
 //  Sheet tabs it uses
-//  - Students: column F "MustChange" ("yes" or empty), added on first use.
+//  - Students: column F "MustChange" ("yes" or empty), added on first use;
+//    "Role" ("Teacher" or empty) after the other columns, added on first use.
 //  - Resets:   Login | CodeHash | ExpiresAt | Tries   (created on first use).
 //    One row per code sent. Only the newest row for a login counts; rows
 //    older than a day are removed. The code itself is never stored, only its
@@ -88,6 +92,7 @@ function resetAddressOf(values) {
 function studentReply(values, token) {
   return {
     rollNo: String(values[0]).trim(), name: values[2], batch: values[3], email: values[4],
+    role: roleOfLogin_(values[0]),   // Code.gs: 'teacher' or ''
     token: token,
   };
 }
@@ -298,4 +303,87 @@ function menuResetPassword() {
         + '\n\nThey will be asked to choose their own password straight away. They have been signed out on every device.'
       : r.message + ' Nothing was changed.',
     ui.ButtonSet.OK);
+}
+
+// ---------- 4. Teacher accounts (2026-12-17) ----------
+// A teacher account sees the lab with every gate open and every answer
+// shown, and the site says so on screen. The mark is the Students tab's Role
+// column (Code.gs: roleColumn_), set only here.
+
+// An existing login becomes a teacher account; a new login is created with a
+// temporary password that must be changed at first sign-in (like a teacher
+// reset). Returns { success, message, created, name, temp }.
+function makeTeacherAccount(login, name, tempPassword) {
+  const key = String(login == null ? '' : login).trim();
+  if (!key) return { success: false, message: 'Type a login.' };
+  const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName('Students');
+  if (!sheet) return { success: false, message: 'There is no Students tab in this Sheet.' };
+  const col = roleColumn_(sheet, true);
+  const found = findStudent(key);
+  if (found) {
+    sheet.getRange(found.row, col).setValue('Teacher');
+    const shown = String(found.values[2] || found.values[0]).trim();
+    return { success: true, created: false, name: shown, message: shown + ' is now a teacher account.' };
+  }
+  const temp = String(tempPassword == null ? '' : tempPassword).trim();
+  if (temp.length < MIN_PASSWORD) return { success: false, message: 'The temporary password needs at least 6 characters.' };
+  const shown = String(name == null ? '' : name).trim() || key;
+  const row = [key, newPasswordHash(temp), shown, 'Teacher', key.indexOf('@') > 0 ? key : '', 'yes'];
+  while (row.length < col) row.push('');
+  row[col - 1] = 'Teacher';
+  ensureMustChangeHeader(sheet);
+  sheet.appendRow(row);
+  return { success: true, created: true, name: shown, temp: temp, message: 'Teacher account ' + key + ' created.' };
+}
+
+// The login goes back to being a student account (the row and its progress stay).
+function removeTeacherAccess(login) {
+  const found = findStudent(login);
+  if (!found) return { success: false, message: 'No account with the login "' + String(login).trim() + '" in the Students tab.' };
+  const col = roleColumn_(found.sheet, false);
+  const shown = String(found.values[2] || found.values[0]).trim();
+  if (!col || !roleOf_(found.values[col - 1])) return { success: false, message: shown + ' is not a teacher account.' };
+  found.sheet.getRange(found.row, col).setValue('');
+  return { success: true, name: shown, message: shown + ' is a student account again.' };
+}
+
+const TEACHER_SEES = 'On the lab site a teacher account sees every experiment, also those switched off for students (tagged '
+  + '"Off for students"), the answers of every command test, and your class: answers waiting for your decision, test and log records. '
+  + 'A banner says this is a teacher account. Its own work is not recorded in the class lists.';
+
+// Menu item: Foothold → Make a teacher account…
+function menuMakeTeacher() {
+  const ui = SpreadsheetApp.getUi();
+  const T = 'Make a teacher account';
+  const who = ui.prompt(T, 'Type the login for the teacher account (an existing login, or a new one such as your email):', ui.ButtonSet.OK_CANCEL);
+  if (who.getSelectedButton() !== ui.Button.OK || !who.getResponseText().trim()) return;
+  const login = who.getResponseText().trim();
+  let name = '', temp = '';
+  if (!findStudent(login)) {
+    const ok = ui.alert(T, 'There is no account with the login "' + login + '" yet. Create a new teacher account with this login?', ui.ButtonSet.YES_NO);
+    if (ok !== ui.Button.YES) return;
+    const n = ui.prompt(T, 'Name shown on the site (leave empty to use the login):', ui.ButtonSet.OK_CANCEL);
+    if (n.getSelectedButton() !== ui.Button.OK) return;
+    name = n.getResponseText().trim();
+    temp = newTempPassword();
+  }
+  const r = makeTeacherAccount(login, name, temp);
+  if (!r.success) { ui.alert(T, r.message + ' Nothing was changed.', ui.ButtonSet.OK); return; }
+  ui.alert(T, r.created
+    ? 'Done. Sign in on the course site with:\n\n  login: ' + login + '\n  temporary password: ' + r.temp
+      + '\n\nYou will be asked to choose your own password straight away.\n\n' + TEACHER_SEES
+    : 'Done. ' + r.message + ' If that account is already signed in on the site, reload the page.\n\n' + TEACHER_SEES,
+  ui.ButtonSet.OK);
+}
+
+// Menu item: Foothold → Remove teacher access…
+function menuRemoveTeacher() {
+  const ui = SpreadsheetApp.getUi();
+  const T = 'Remove teacher access';
+  const who = ui.prompt(T, 'Type the login of the teacher account:', ui.ButtonSet.OK_CANCEL);
+  if (who.getSelectedButton() !== ui.Button.OK || !who.getResponseText().trim()) return;
+  const r = removeTeacherAccess(who.getResponseText().trim());
+  ui.alert(T, r.success
+    ? 'Done. ' + r.message + ' The site switches back to the student view the next time that account opens or reloads the course.'
+    : r.message + ' Nothing was changed.', ui.ButtonSet.OK);
 }

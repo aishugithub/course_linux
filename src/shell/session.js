@@ -2,7 +2,7 @@
 //  SESSION.JS — shell helper: what the browser remembers about a
 //  signed-in learner between page loads. Lesson files never import this.
 //
-//  - The sign-in itself ({ rollNo, name, batch, email, token }): kept in
+//  - The sign-in itself ({ rollNo, name, batch, email, role, token }): kept in
 //    localStorage ("keep me signed in", the default) or in sessionStorage
 //    (forgotten when the browser closes — for shared lab computers).
 //    The password is never stored; the token is what Code.gs checks.
@@ -29,6 +29,16 @@ export function storeSession(student, keep = true) {
   drop(localStorage, SESSION_KEY);
   drop(sessionStorage, SESSION_KEY);
   write(keep ? localStorage : sessionStorage, SESSION_KEY, student);
+}
+
+// Changes fields of the remembered sign-in (e.g. its role), in whichever
+// store holds it. Returns the updated sign-in, or null if there is none.
+export function updateSession(patch) {
+  for (const store of [sessionStorage, localStorage]) {
+    const s = read(store, SESSION_KEY);
+    if (s && s.rollNo && s.token) { const next = { ...s, ...patch }; write(store, SESSION_KEY, next); return next; }
+  }
+  return null;
 }
 
 export function clearSession() {

@@ -1,14 +1,16 @@
 // ── One Linux lab experiment: Record · Command test · Upload today's log · My marks ──
 // The lab observation notebook (decided 2026-12-16): per experiment the student
-//   A. takes a short command test, typed from memory (paste blocked), marked automatically;
+//   A. takes a short command test, typed from memory (paste blocked), marked by the server
+//      (the questions and answers are not in this site; the demo has two examples, demoTest.js);
 //   B. uploads the `script` log of the day's class, checked in the browser (logcheck.js).
 // Events go to the lab's own tab through labLog.js (LabEvents), never to Events.
 // Marks are DRAFT until the professor decides them (labStore.js DRAFT_MARKS).
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { T, FONT, MONO, tint } from "../kit/theme.js";
 import { LAB_PROGRAMS } from "./programs.js";
-import { CMD_TESTS, markAnswer, answerKey } from "./cmdtest.js";
+import { markAnswer, answerKey } from "./cmdmark.js";
+import { DEMO_QUESTIONS, DEMO_UNSURE } from "./demoTest.js";
 import { checkLog } from "./logcheck.js";
 import { SAMPLES, SAMPLE_DAYS } from "./samples.js";
 import { EXP_RULES } from "./expRules.js";
@@ -18,6 +20,9 @@ import { Kicker, Title, Card, Code, Chip, DemoNote, Button } from "./ui.jsx";
 import RecordSession from "./RecordSession.jsx";
 import CommandTest from "./CommandTest.jsx";
 import LogUpload from "./LogUpload.jsx";
+import TeacherPanel from "./TeacherPanel.jsx";
+import { useTeacher } from "../shell/role.js";
+import { labMine, labSaveTest, labPractice, labSaveLog, labLogText, summaryOf, sendState } from "./labRecords.js";
 
 const TABS = ["Record your session", "Command test", "Upload today's log", "My marks (draft)"];
 const CSS = `
@@ -38,11 +43,12 @@ function Logo() {
 }
 
 // ── Tab 4: draft marks, and (demo only) the teacher's decisions on unmarked answers ──
-function Marks({ exp, questions, test, verdicts, log, saved, onSave, onVerdict }) {
-  const results = test.submittedAt ? questions.map((q) => markAnswer(q, test.answers[q.id], verdicts)) : null;
+function Marks({ exp, unitId, questions, test, results: marked, verdicts, log, saved, teacher, token, onSave, onVerdict }) {
+  const ids = marked ? Object.keys(marked) : [];
+  const results = test.submittedAt && ids.length ? ids.map((id) => marked[id]) : null;
   const correct = results ? results.filter((r) => r.status === "correct").length : 0;
   const waiting = results ? results.filter((r) => r.status === "review").length : 0;
-  const testMark = results ? round1((correct / questions.length) * DRAFT_MARKS.test) : null;
+  const testMark = results ? round1((correct / results.length) * DRAFT_MARKS.test) : null;
   const r = log?.report;
   const logMark = r ? round1((r.programsDone / r.programs.length) * DRAFT_MARKS.log) : null;
   const total = DRAFT_MARKS.test + DRAFT_MARKS.log;
@@ -53,7 +59,7 @@ function Marks({ exp, questions, test, verdicts, log, saved, onSave, onVerdict }
       <td style={{ padding: "10px 12px", textAlign: "right", fontFamily: MONO, fontWeight: 700, whiteSpace: "nowrap" }}>{mark == null ? "–" : mark} / {max}</td>
     </tr>
   );
-  const pending = results ? questions.map((q, i) => ({ q, r: results[i], typed: test.answers[q.id] })).filter((x) => x.r.status === "review") : [];
+  const pending = DEMO && results ? questions.map((q) => ({ q, r: marked[q.id], typed: test.answers[q.id] })).filter((x) => x.r?.status === "review") : [];
 
   return (
     <div style={{ maxWidth: 860 }}>
@@ -66,7 +72,7 @@ function Marks({ exp, questions, test, verdicts, log, saved, onSave, onVerdict }
       </div>
       <table style={{ width: "100%", borderCollapse: "collapse", background: T.card, border: `1px solid ${T.border}`, borderRadius: 12, overflow: "hidden", fontSize: 15 }}>
         <tbody>
-          {row("Command test", results ? `${correct} of ${questions.length} correct${waiting ? ` · ${waiting} waiting for your teacher (counted once decided)` : ""}` : "Not taken yet", testMark, DRAFT_MARKS.test)}
+          {row("Command test", results ? `${correct} of ${results.length} correct${waiting ? ` · ${waiting} waiting for your teacher (counted once decided)` : ""}` : test.submittedAt ? "Taken, not marked yet" : "Not taken yet", testMark, DRAFT_MARKS.test)}
           {row("Session log", r ? `${r.programsDone} of ${r.programs.length} programs run successfully` : "Not uploaded yet", logMark, DRAFT_MARKS.log)}
           <tr style={{ borderTop: `1px solid ${T.border}`, background: T.surface }}>
             <td style={{ padding: "10px 12px", fontWeight: 700 }}>Effort</td>
@@ -83,10 +89,12 @@ function Marks({ exp, questions, test, verdicts, log, saved, onSave, onVerdict }
       <div style={{ marginTop: 18 }}>
         {saved
           ? <div style={{ fontWeight: 700, color: T.green }}>✓ Saved in your lab record.</div>
-          : <Button kind="green" disabled={!results || !r} onClick={() => onSave({ correct, waiting, programsDone: r.programsDone, retries: r.retries })}>
-              {results && r ? "Save Experiment " + exp.no + " to my lab record ✓" : "Take the test and upload your log first"}
+          : <Button kind="green" disabled={!teacher && (!results || !r)} onClick={() => onSave({ correct, waiting, programsDone: r?.programsDone || 0, retries: r?.retries || 0 })}>
+              {teacher || (results && r) ? "Save Experiment " + exp.no + " to my lab record ✓" : "Take the test and upload your log first"}
             </Button>}
       </div>
+
+      {teacher && !DEMO && <TeacherPanel exp={exp} unitId={unitId} token={token} />}
 
       {DEMO && (
         <div style={{ marginTop: 30 }}>
@@ -94,7 +102,7 @@ function Marks({ exp, questions, test, verdicts, log, saved, onSave, onVerdict }
             <strong>Your view, as the teacher.</strong> Answers the site could not mark come to you once. Your decision is added to the accepted (or wrong) answers,
             so it marks this student and everyone else who typed the same answer, however they spaced it. On the real site this list comes from all students, in the Sheet.
           </DemoNote>
-          {pending.length === 0 && <div style={{ color: T.muted, fontSize: 14 }}>Nothing waiting. {EXP_RULES[exp.no]?.unsure && <>(Try answering <Code>{EXP_RULES[exp.no].unsure}</Code> in the command test.)</>}</div>}
+          {pending.length === 0 && <div style={{ color: T.muted, fontSize: 14 }}>Nothing waiting. (Try answering Example 2 with <Code>{DEMO_UNSURE}</Code> in the command test.)</div>}
           {pending.map(({ q, typed }) => (
             <Card key={q.id} style={{ marginBottom: 10, display: "flex", gap: 12, alignItems: "center", flexWrap: "wrap" }}>
               <div style={{ flex: 1, minWidth: 240 }}>
@@ -119,12 +127,22 @@ function Marks({ exp, questions, test, verdicts, log, saved, onSave, onVerdict }
 
 export default function LinuxLabPage({ unitId, no, student, challengeProgress = [], onUnitComplete }) {
   const exp = LAB_PROGRAMS.find((e) => e.no === no);
-  const questions = CMD_TESTS[unitId] || [];
   const file = `exp${String(no).padStart(2, "0")}.txt`;
-  const key = pageKey(unitId);
+  const teacher = useTeacher();
+  const token = student?.token || "";
+  const live = !DEMO && !!token;            // signed in on a real site: work goes to the Sheet
+  const sends = live && !teacher;           // a teacher account's own work is not recorded
+  const key = pageKey(unitId, student?.rollNo);
   const [st, setSt] = useState(() => ({ test: {}, log: null, pastes: 0, ...(store.get(key) || {}) }));
-  const [verdicts, setVerdicts] = useState(() => store.get(VERDICTS_KEY, {}));
-  const [labDays, setLabDays] = useState(() => ({ ...SAMPLE_DAYS, ...store.get(LABDAY_KEY, {}) }));
+  const [verdicts, setVerdicts] = useState(() => (DEMO ? store.get(VERDICTS_KEY, {}) : {}));
+  const [labDays, setLabDays] = useState(() => (DEMO ? { ...SAMPLE_DAYS, ...store.get(LABDAY_KEY, {}) } : {}));
+  const [sendTest, setSendTest] = useState(null);   // { state: sending | sent | failed, text }
+  const [sendLog, setSendLog] = useState(null);
+  // The test's questions: the demo's two examples, or what the server sends to this student.
+  const [quiz, setQuiz] = useState(() => (DEMO ? { list: DEMO_QUESTIONS, note: "" } : { list: null, note: "" }));
+  const questions = quiz.list || [];
+  const [sendPractice, setSendPractice] = useState(null);
+  const logTurn = useRef(0);                         // only the newest upload may change what is shown
   const [tab, setTab] = useState(0);
   const saved = challengeProgress.includes(unitId);
   const labDay = labDays[unitId] || "";
@@ -133,13 +151,81 @@ export default function LinuxLabPage({ unitId, no, student, challengeProgress = 
   useEffect(() => { setLabStudent(student); }, [student]);
   useEffect(() => { labLog("lab_open", unitId, { saved }); }, [unitId]); // eslint-disable-line
 
+  // ── The backend (real site, signed in; labRecords.js) ──
+  const submitTest = async (answers, pastes) => {
+    if (!live) return;
+    setSendTest({ state: "sending", text: teacher ? "Marking…" : "Handing in your test…" });
+    const r = await labSaveTest(token, unitId, { answers, pastes });
+    if (r?.success && r.test) {
+      // The first submission counts: if one was handed in before (on another computer), show that one.
+      update((x) => ({ ...x, test: { ...x.test, answers: r.test.answers, results: r.test.results, submittedAt: Date.parse(r.test.at) || Date.now(), sent: true } }));
+      const n = (s) => Object.values(r.test.results || {}).filter((m) => m.status === s).length;
+      if (!r.already) labLog("lab_cmdtest_submit", unitId, { correct: n("correct"), wrong: n("wrong"), review: n("review"), blank: n("blank"), answers });
+    } else if (r?.success) update((x) => ({ ...x, test: { ...x.test, results: r.results } }));      // a teacher account: marked, not recorded
+    setSendTest(sendState(r, teacher ? "Marked. A teacher account's own answers are not recorded."
+      : (r?.already ? "Your test was handed in before. That first submission is the one that is marked." : "Your test is handed in.")
+        + (r?.test && !r.test.results ? " It will be marked later: your teacher still has to finish the set-up." : "")));
+  };
+  const practise = async (answers) => {
+    update((x) => ({ ...x, test: { ...x.test, practice: answers, practiceResults: null } }));
+    if (!live) return;
+    setSendPractice({ state: "sending", text: "Checking your practice answers…" });
+    const r = await labPractice(token, unitId, answers);
+    if (r?.success) { update((x) => ({ ...x, test: { ...x.test, practiceResults: r.results } })); setSendPractice(null); }
+    else setSendPractice({ ...sendState(r, ""), final: r?.code === "LIMIT" });
+  };
+  const submitLog = async (text, report) => {
+    if (!sends) return;
+    const turn = ++logTurn.current;
+    setSendLog({ state: "sending", text: "Handing in your log…" });
+    const r = await labSaveLog(token, unitId, { text, summary: summaryOf(report) });
+    if (turn !== logTurn.current) return;
+    if (r?.success) update((x) => ({ ...x, log: x.log && { ...x.log, sent: true } }));
+    const odd = r?.log && !["ok", "no name found"].includes(r.log.nameCheck) ? ` Your teacher will see that the Cloud Shell name is different (${r.log.nameCheck}).` : "";
+    setSendLog(sendState(r, "Your log is handed in. The latest one counts." + odd));
+  };
+  const retryTest = () => submitTest(st.test.answers, st.pastes);
+  // Demo only: the two example questions are marked here, in the browser.
+  const markHere = (answers) => Object.fromEntries(questions.map((q) => [q.id, markAnswer(q, answers?.[q.id], verdicts)]));
+  const testResults = !st.test.submittedAt ? null : DEMO ? markHere(st.test.answers) : st.test.results || null;
+  const practiceResults = !st.test.practice ? null : DEMO ? markHere(st.test.practice) : st.test.practiceResults || null;
+  const retryLog = () => (st.log?.text ? submitLog(st.log.text, st.log.report) : setSendLog({ state: "failed", final: true, text: "Choose the file again to hand it in." }));
+
+  // On opening: fetch this student's own records, then send what is still waiting here.
+  useEffect(() => {
+    if (!live) return undefined;
+    let on = true;
+    labMine(token, unitId).then(async (r) => {
+      if (!on) return;
+      if (!r?.success) { setQuiz({ list: [], note: r?.message || "The questions could not be fetched. Check your internet connection and open the page again." }); return; }
+      setQuiz({ list: r.questions || [], note: r.testNote || "" });
+      setLabDays({ [unitId]: r.labDay || "" });
+      if (teacher) return;
+      if (r.test) {
+        update((x) => ({ ...x, test: { ...x.test, answers: r.test.answers, results: r.test.results, submittedAt: Date.parse(r.test.at) || Date.now(), sent: true } }));
+        setSendTest({ state: "sent", text: "Your test is handed in." });
+      } else if (st.test.submittedAt) submitTest(st.test.answers, st.pastes);
+      const waiting = st.log && !st.log.sent && st.log.text;
+      if (waiting) submitLog(st.log.text, st.log.report);
+      else if (r.log && (!st.log || Date.parse(r.log.at) > st.log.at + 60000)) {
+        // Handed in on another computer: fetch the student's own file and show its report.
+        const turn = logTurn.current, f = await labLogText(token, unitId);
+        if (on && f?.success && turn === logTurn.current) {
+          update((x) => ({ ...x, log: { name: file, at: Date.parse(r.log.at), report: checkLog(f.text, exp, { labDay: r.labDay }), text: f.text.length < 300000 ? f.text : "", sent: true } }));
+          setSendLog({ state: "sent", text: "Your log is handed in. The latest one counts." });
+        }
+      } else if (r.log) setSendLog({ state: "sent", text: "Your log is handed in. The latest one counts." });
+    });
+    return () => { on = false; };
+  }, [unitId, token, teacher]); // eslint-disable-line
+
   const open = (i) => { setTab(i); window.scrollTo({ top: 0 }); };
 
   const onLog = (name, text, sample) => {
     const report = checkLog(text, exp, { labDay });
     labLog("lab_log_checked", unitId, { programsDone: report.programsDone, of: report.programs.length, retries: report.retries, corrections: report.corrections, pasted: report.pasted, user: report.user, date: report.date, warnings: report.warnings.length, sample: !!sample });
-    // Real site: the file itself goes to the teacher's Drive here (backend not built yet).
     update((x) => ({ ...x, log: { name, at: Date.now(), sample, report, text: text.length < 300000 ? text : "" } }));
+    if (!sample) submitLog(text, report);      // real site: the file goes to the teacher's Drive
   };
   // A changed lab day re-checks the stored log.
   const setLabDay = (d) => {
@@ -190,21 +276,21 @@ export default function LinuxLabPage({ unitId, no, student, challengeProgress = 
       <div style={{ padding: "26px var(--pad) 0" }}>
         {tab === 0 && <RecordSession exp={exp} rules={EXP_RULES[no]} file={file} onNext={() => open(1)} />}
         {tab === 1 && (
-          <CommandTest key={st.test.submittedAt ? "marked" : "new"} exp={exp} questions={questions} test={st.test} verdicts={verdicts} demo={DEMO}
-            onSubmit={(answers, results) => {
+          <CommandTest key={st.test.submittedAt ? "marked" + JSON.stringify(st.test.answers) : "new"} exp={exp} questions={questions} note={quiz.note} test={st.test} results={st.test.practice ? practiceResults : testResults} demo={DEMO}
+            signedIn={DEMO || live} loading={!quiz.list} teacher={teacher} send={st.test.practice ? sendPractice : sendTest} onRetry={st.test.practice ? () => practise(st.test.practice) : retryTest}
+            onSubmit={(answers) => {
               if (!st.test.submittedAt) {
-                const n = (s) => results.filter((r) => r.status === s).length;
-                labLog("lab_cmdtest_submit", unitId, { correct: n("correct"), wrong: n("wrong"), review: n("review"), blank: n("blank"), answers });
                 update((x) => ({ ...x, test: { answers, submittedAt: Date.now() } }));
-              } else update((x) => ({ ...x, test: { ...x.test, practice: answers } }));
+                submitTest(answers, st.pastes);
+              } else practise(answers);
             }}
-            onPracticeReset={() => update((x) => ({ ...x, test: { ...x.test, practice: {} } }))}
+            onPracticeReset={() => { setSendPractice(null); update((x) => ({ ...x, test: { ...x.test, practice: {}, practiceResults: null } })); }}
             onPasteBlocked={(qid, via) => { labLog("lab_paste_blocked", unitId, { question: qid, via }); update((x) => ({ ...x, pastes: (x.pastes || 0) + 1 })); }}
             onNext={() => open(2)} />
         )}
-        {tab === 2 && <LogUpload exp={exp} file={file} log={st.log} samples={SAMPLES[unitId]} demo={DEMO} labDay={labDay} onLabDay={setLabDay} onLog={onLog} onNext={() => open(3)} />}
+        {tab === 2 && <LogUpload exp={exp} file={file} log={st.log} samples={SAMPLES[unitId]} demo={DEMO} teacher={teacher} send={sendLog} onRetry={retryLog} labDay={labDay} onLabDay={setLabDay} onLog={onLog} onNext={() => open(3)} />}
         {tab === 3 && (
-          <Marks exp={exp} questions={questions} test={st.test} verdicts={verdicts} log={st.log} saved={saved} onVerdict={onVerdict}
+          <Marks exp={exp} unitId={unitId} teacher={teacher} token={token} questions={questions} test={st.test} results={testResults} verdicts={verdicts} log={st.log} saved={saved} onVerdict={onVerdict}
             onSave={(summary) => { labLog("lab_complete", unitId, { ...summary, pastes: st.pastes || 0 }); flushLab(); onUnitComplete?.({ lab: true, ...summary }); }} />
         )}
       </div>

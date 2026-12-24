@@ -1,43 +1,42 @@
 // ============================================================
-//  LABDASHBOARD.GS — the lab's own records and dashboard (optional).
+//  LABDASHBOARD.GS — the Linux lab's dashboard (Foothold → Lab dashboard) and
+//  its activity log.
 //
 //  Where this goes: the SAME Apps Script project as Code.gs. Add a script file
 //  named LabDashboard, paste this in, save, and deploy a new version of the web
-//  app (Deploy → Manage deployments → edit → New version). Reload the Sheet:
-//  the menu  Foothold → Lab dashboard  appears.
+//  app (Deploy → Manage deployments → edit → New version). Reload the Sheet.
 //
 //  What it does
 //   1. logLabEvents (called by the site): the lab's events go to their own tab,
 //      "LabEvents", never to "Events". Same columns as Events:
 //      Timestamp | AnonId | UserId | EventType | CourseId | UnitId | Detail
-//   2. Foothold → Lab dashboard: per student and experiment, the time spent on
-//      each tab (Aim, Algorithm, Test the algorithm, Code it), ordering tries,
-//      code checks, blocked pastes and the completion date; per experiment, who
-//      is done and who has not started. A class filter uses the roster tabs
-//      (rosterStudents() in Roster.gs).
-//
-//  Not using the lab? Leave this file out, and leave out the one line
-//  "case 'logLabEvents'" in Code.gs. Nothing else depends on it.
+//      UserId is filled in from the sign-in token only, never as sent.
+//   2. Foothold → Lab dashboard: per student and experiment, the command test
+//      (LabTests, with the teacher's decisions), the session log (LabLogs), DRAFT
+//      marks, blocked pastes and the date saved. A class filter uses the rosters.
+//      Teacher accounts are left out.
 // ============================================================
 
-const LAB_EVENT_TYPES = ['lab_open', 'lab_tab_time', 'lab_order_try', 'lab_order_solved', 'lab_code_check', 'lab_paste_blocked', 'lab_complete'];
-// The experiments that are live on the site (add a line when another one ships).
+const LAB_EVENT_TYPES = ['lab_open', 'lab_cmdtest_submit', 'lab_log_checked', 'lab_paste_blocked', 'lab_complete'];
+// DRAFT marks per experiment, not decided yet. Same numbers as DRAFT_MARKS in
+// src/lab/labStore.js: change both together.
+const LAB_DRAFT_MARKS = { test: 5, log: 5 };
 const LAB_EXPERIMENTS = [
-  ['LabExp1', 'Decimal to Fraction'],
-  ['LabExp2', 'Stack: Push and Pop'],
-  ['LabExp3', 'IntegerList'],
-  ['LabExp4', 'Cricket Player'],
-  ['LabExp5', 'Two Threads'],
-  ['LabExp6', 'Student to File'],
-  ['LabExp7', 'Synchronisation'],
-  ['LabExp8', 'Cloning'],
-  ['LabExp9', 'Currency Converter'],
-  ['LabExp10', 'Fonts and Colours'],
+  ['LabExp1', 'Getting started, basic commands'],
+  ['LabExp2', 'Directories and files'],
+  ['LabExp3', 'Editors, man, paths and variables'],
+  ['LabExp4', 'Users, permissions, pipes and filters'],
+  ['LabExp5', 'Installing bioinformatics software'],
+  ['LabExp6', 'First shell scripts'],
+  ['LabExp7', 'Conditional statements'],
+  ['LabExp8', 'Loops and case'],
+  ['LabExp9', 'Functions'],
+  ['LabExp10', 'File handling'],
 ];
 
 // ── 1. The site's batches of lab events ─────────────────────
 // body: { token, events: [{ at, anonId, userId, eventType, courseId, unitId, detail }] }
-// Who it is comes from the sign-in token when there is one (as for progress).
+// Who it is comes from the sign-in token (as for progress); without one, UserId stays empty.
 function handleLogLabEvents(body) {
   let events = body.events;
   if (typeof events === 'string') { try { events = JSON.parse(events); } catch (e) { events = []; } }
@@ -52,12 +51,12 @@ function handleLogLabEvents(body) {
     if (isNaN(at.getTime()) || Math.abs(at.getTime() - now) > 86400000) at = new Date(now);
     return [
       at.toISOString(),
-      String(ev.anonId || '').slice(0, 80),
-      String(who || ev.userId || '').slice(0, 120),
+      safeText_(ev.anonId, 80),
+      safeText_(who, 120),
       String(ev.eventType),
-      String(ev.courseId || '').slice(0, 60),
+      safeText_(ev.courseId, 60),
       String(ev.unitId),
-      String(ev.detail || '').slice(0, 2000),
+      safeText_(ev.detail, 4000),
     ];
   });
   if (!rows.length) return { success: true, added: 0 };
@@ -83,97 +82,57 @@ function openLabDashboard() {
   SpreadsheetApp.getUi().showModalDialog(html, 'Foothold — lab dashboard');
 }
 
-function labRows_(name) {
-  const sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(name);
-  return sh && sh.getLastRow() > 1 ? sh.getDataRange().getValues().slice(1) : [];
+// Correct answers of one test, as marked from its answers (LabRecords.gs), plus the
+// teacher's decisions on the answers that were waiting.
+function labTestScore_(marking, verdicts) {
+  const c = { of: 0, correct: 0, waiting: 0 };
+  Object.keys(marking).forEach(function (q) {
+    const m = marking[q]; c.of += 1;
+    const v = verdicts[q] && m.key !== undefined ? verdicts[q][m.key] : undefined;
+    if (m.status === 'correct' || (m.status === 'review' && v === true)) c.correct += 1;
+    else if (m.status === 'review' && v === undefined) c.waiting += 1;
+  });
+  return c;
 }
 
-// Everything the page needs, condensed per student and experiment.
 function labDashboardData() {
-  const idOf = function (v) { return String(v == null ? '' : v).trim().toLowerCase(); };
-  const iso = function (v) { try { return v ? new Date(v).toISOString() : ''; } catch (e) { return ''; } };
-
-  // Who: the roster (with classes) and the Students tab (names).
-  const people = {};
-  const roster = typeof rosterStudents === 'function' ? rosterStudents() : [];
-  const alias = {};   // other login, or roll number before an @ → roll number
-  const local = function (l) { const at = l.indexOf('@'); return at > 0 ? l.slice(0, at) : ''; };
-  roster.forEach(function (s) {
-    const id = idOf(s.rollNo) || idOf(s.otherLogin);
-    if (!id || people[id]) return;   // on two rosters: the first one wins
-    people[id] = { id: id, login: s.rollNo || s.otherLogin, name: s.name, cls: s.cls, inRoster: true };
-    if (local(id) && !alias[local(id)]) alias[local(id)] = id;
-    if (s.otherLogin) alias[idOf(s.otherLogin)] = id;
-  });
-  // A student who signed up as 21aiml001@college.edu.in is the roster row 21AIML001.
-  const toRoster = function (id) {
-    if (alias[id]) return alias[id];
-    if (people[id] && people[id].inRoster) return id;
-    const b = local(id);
-    return b && people[b] && people[b].inRoster ? b : b && alias[b] ? alias[b] : id;
+  const all = labPeople_(), verdicts = labVerdicts_('');      // LabRecords.gs
+  const cell = function (login, unit) {
+    const p = all.of(login);
+    p.rec = p.rec || {};
+    return p.rec[unit] || (p.rec[unit] = { test: null, log: null, pastes: 0, opened: false, saved: '', last: '' });
   };
-  labRows_('Students').forEach(function (r) {
-    let id = idOf(r[0]);
-    if (!id) return;
-    id = toRoster(id);
-    if (!people[id]) people[id] = { id: id, login: String(r[0]).trim(), name: String(r[2] || '').trim(), cls: '', inRoster: false };
-    else if (!people[id].name) people[id].name = String(r[2] || '').trim();
+  const ok = function (login, unit) { return login && LAB_UNIT_RE.test(unit) && !all.teachers[loginKey(login)]; };
+  const seen = function (x, at) { if (at > x.last) x.last = at; };
+  labTests_(function (t) { return ok(t.login, t.unitId); }).forEach(function (t) {
+    const x = cell(t.login, t.unitId); if (x.test) return;    // the first submission counts
+    x.test = labTestScore_(t.marking, verdicts); x.test.at = t.at; seen(x, t.at);
   });
-
-  // What they did: one record per student and experiment.
-  const rec = {};
-  const get = function (user, unit) {
-    const k = user + '|' + unit;
-    return rec[k] || (rec[k] = { user: user, unit: unit, time: { aim: 0, algorithm: 0, order: 0, code: 0 }, opens: 0, orderTries: 0, orderSolved: '', checks: 0, checksOk: 0, pastes: 0, completed: '', saved: '', last: '' });
-  };
-  labRows_('LabEvents').forEach(function (r) {
-    let user = idOf(r[2]);
-    const type = String(r[3]), unit = String(r[5] || ''), when = iso(r[0]);
-    if (!user || !/^LabExp\d+$/.test(unit)) return;
-    user = toRoster(user);
-    if (!people[user]) people[user] = { id: user, login: String(r[2]).trim(), name: '', cls: '', inRoster: false };
-    let d = {};
-    try { d = JSON.parse(String(r[6] || '{}')) || {}; } catch (e) { d = {}; }
-    const x = get(user, unit);
-    if (when > x.last) x.last = when;
-    if (type === 'lab_open') x.opens += 1;
-    else if (type === 'lab_tab_time' && x.time[d.tab] !== undefined) x.time[d.tab] += Number(d.seconds) || 0;
-    else if (type === 'lab_order_try') x.orderTries += 1;
-    else if (type === 'lab_order_solved' && !x.orderSolved) x.orderSolved = when;
-    else if (type === 'lab_code_check') { x.checks += 1; if (d.ok) x.checksOk += 1; }
-    else if (type === 'lab_paste_blocked') x.pastes += 1;
-    else if (type === 'lab_complete' && (!x.completed || when < x.completed)) x.completed = when;
+  labLogs_(function (l) { return ok(l.login, l.unitId); }).forEach(function (l) {
+    const x = cell(l.login, l.unitId);
+    x.log = { at: l.at, done: l.programsDone, of: l.programs, retries: l.retries, fixes: l.corrections, pasted: l.pasted, on: l.recordedOn, day: l.labDay, user: l.cloudUser, check: l.nameCheck, url: l.url }; seen(x, l.at);
   });
-  // "Save to my lab record" puts the experiment in Progress, like a finished lesson.
-  labRows_('Progress').forEach(function (r) {
-    const unit = String(r[2] || '');
-    if (!/^LabExp\d+$/.test(unit)) return;
-    let user = idOf(r[0]);
-    user = toRoster(user);
-    if (!people[user]) people[user] = { id: user, login: String(r[0]).trim(), name: '', cls: '', inRoster: false };
-    const x = get(user, unit);
-    x.saved = iso(r[3]);
-    if (!x.completed) x.completed = x.saved;
+  labData_('LabEvents').forEach(function (r) {
+    const login = String(r[2]).trim(), unit = String(r[5]);
+    if (!ok(login, unit)) return;
+    const x = cell(login, unit); x.opened = true; seen(x, labIso_(r[0]));
+    if (String(r[3]) === 'lab_paste_blocked') x.pastes += 1;
   });
-
-  const list = Object.keys(people).map(function (k) { return people[k]; });
-  return JSON.stringify({
-    experiments: LAB_EXPERIMENTS,
-    classes: typeof rosterClasses === 'function' ? rosterClasses() : [],
-    people: list,
-    records: Object.keys(rec).map(function (k) { return rec[k]; }),
-    now: new Date().toISOString(),
+  labData_('Progress').forEach(function (r) {
+    const login = String(r[0]).trim(), unit = String(r[2]);
+    if (ok(login, unit)) cell(login, unit).saved = labIso_(r[3]);
   });
+  return JSON.stringify({ note: labKeyReady_() ? '' : LAB_NO_KEY_TEACHER, experiments: LAB_EXPERIMENTS, marks: LAB_DRAFT_MARKS, classes: rosterClasses(), people: all.people });
 }
 
-// Writes the table on screen to a tab named "Lab export".
+// Writes the table on screen to a new tab of its own, so an earlier export is never overwritten.
 function exportLabTable(rows) {
+  if (!Array.isArray(rows) || !rows.length) return 'Nothing to export.';
   const ss = SpreadsheetApp.getActiveSpreadsheet();
-  let sh = ss.getSheetByName('Lab export');
-  if (!sh) sh = ss.insertSheet('Lab export');
-  sh.clearContents();
-  if (rows && rows.length) sh.getRange(1, 1, rows.length, rows[0].length).setValues(rows);
-  return 'Saved ' + Math.max(0, rows.length - 1) + ' rows to the "Lab export" tab.';
+  const stamp = Utilities.formatDate(new Date(), ss.getSpreadsheetTimeZone(), 'yyyy-MM-dd HH.mm.ss');
+  const sh = ss.insertSheet('Lab export ' + stamp);
+  sh.getRange(1, 1, rows.length, rows[0].length).setValues(rows.map(function (r) { return r.map(function (c) { return typeof c === 'number' ? c : safeText_(c, 500); }); }));
+  return 'Saved ' + (rows.length - 1) + ' rows to the tab "Lab export ' + stamp + '".';
 }
 
 const LAB_DASHBOARD_HTML = String.raw`<!doctype html>
@@ -208,37 +167,40 @@ const LAB_DASHBOARD_HTML = String.raw`<!doctype html>
   <button id="vStudents" class="on">Students × experiments</button>
   <button id="vDetail">One experiment in detail</button>
   <button id="vExps">Who is done</button>
-  <button id="export">Export to a tab</button>
+  <button id="export">Export to a new tab</button>
   <span id="problem"></span><span id="msg" class="muted"></span>
 </header>
-<main id="main"><p class="muted">Loading the LabEvents tab…</p></main>
+<main id="main"><p class="muted">Loading the lab records…</p></main>
 <script>
 var D = null, view = 'students';
 function $(id) { return document.getElementById(id); }
 function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]; }); }
-function mins(sec) { if (!sec) return '<span class="muted">-</span>'; var m = Math.round(sec / 60); return m < 1 ? '<1 min' : m < 60 ? m + ' min' : Math.floor(m / 60) + ' h ' + (m % 60) + ' min'; }
 function day(iso) { return iso ? new Date(iso).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }) : ''; }
-function recOf(user, unit) { return D.byKey[user + '|' + unit]; }
-function status(r) { return !r ? 'none' : r.completed ? 'done' : 'doing'; }
-function pill(s) { return '<span class="pill ' + s + '">' + (s === 'done' ? 'Done' : s === 'doing' ? 'Started' : 'Not started') + '</span>'; }
-function who(p) { return esc(p.name || p.login) + (p.name ? ' <span class="muted">' + esc(p.login) + '</span>' : ''); }
+function recOf(p, unit) { return (p.rec || {})[unit]; }
+function status(r) { return !r || !(r.opened || r.test || r.log || r.saved) ? 'none' : r.test && r.log ? 'done' : 'doing'; }
+function pill(s) { return '<span class="pill ' + s + '">' + (s === 'done' ? 'Test and log in' : s === 'doing' ? 'Started' : 'Not started') + '</span>'; }
+function who(p) { return esc(p.name || p.rollNo) + (p.name ? ' <span class="muted">' + esc(p.rollNo) + '</span>' : ''); }
+function r1(x) { return Math.round(x * 10) / 10; }
+function testMark(r) { return r && r.test && r.test.of ? r1(r.test.correct / r.test.of * D.marks.test) : null; }
+function logMark(r) { return r && r.log && r.log.of ? r1(r.log.done / r.log.of * D.marks.log) : null; }
+function total(r) { var t = testMark(r), l = logMark(r); return t === null || l === null ? null : r1(t + l); }
+var MAX = function () { return D.marks.test + D.marks.log; };
+var DRAFT = '<strong style="color:var(--warn)">DRAFT marks</strong>, not decided yet: command test ' ;
+function draftNote() { return DRAFT + D.marks.test + ' + session log ' + D.marks.log + '. Retries and typing fixes show effort; they never cost marks.'; }
 
 function shownPeople() {
   var c = $('cls').value;
-  return D.people.filter(function (p) { return c === '' || (c === '-' ? !p.cls : p.cls === c); })
-    .sort(regCmp);   // attendance order
+  return D.people.filter(function (p) { return c === '' || (c === '-' ? !p.cls : p.cls === c); }).sort(regCmp);
 }
 // By register number (numbers compared as numbers); students on no roster last.
 function regCmp(a, b) {
-  function key(p) { var k = String(p.login || '').trim().toLowerCase(), at = k.indexOf('@'); return at > 0 ? k.slice(0, at) : k; }
-  if (!a.inRoster !== !b.inRoster) return a.inRoster ? -1 : 1;
+  function key(p) { var k = String(p.rollNo || '').trim().toLowerCase(), at = k.indexOf('@'); return at > 0 ? k.slice(0, at) : k; }
+  if (!a.cls !== !b.cls) return a.cls ? -1 : 1;
   return key(a).localeCompare(key(b), undefined, { numeric: true, sensitivity: 'base' });
 }
 
 function start(json) {
   D = JSON.parse(json);
-  D.byKey = {};
-  D.records.forEach(function (r) { D.byKey[r.user + '|' + r.unit] = r; });
   var opts = '<option value="">All students</option>' + D.classes.map(function (c) { return '<option value="' + esc(c) + '">' + esc(c) + '</option>'; }).join('');
   if (D.people.some(function (p) { return !p.cls; }) && D.classes.length) opts += '<option value="-">Not in a roster</option>';
   $('cls').innerHTML = opts;
@@ -257,38 +219,34 @@ function render() {
 }
 
 function renderMatrix(ppl) {
-  var h = '<p class="note">Each cell: Done (date), Started, or Not started. Open "One experiment in detail" for times, tries, checks and blocked pastes.</p>';
-  h += '<table><tr><th>Student</th><th>Class</th>' + D.experiments.map(function (e, i) { return '<th class="c" title="' + esc(e[1]) + '">Exp ' + (i + 1) + '</th>'; }).join('') + '<th class="c">Done</th></tr>';
+  var h = '<p class="note">Each cell: the draft total out of ' + MAX() + ' once both the test and the log are in. ' + draftNote() + '</p>';
+  h += '<table><tr><th>Student</th><th>Class</th>' + D.experiments.map(function (e, i) { return '<th class="c" title="' + esc(e[1]) + '">Exp ' + (i + 1) + '</th>'; }).join('') + '<th class="c">Both in</th></tr>';
   ppl.forEach(function (p) {
     var n = 0;
     h += '<tr><td>' + who(p) + '</td><td>' + esc(p.cls) + '</td>' + D.experiments.map(function (e) {
-      var r = recOf(p.id, e[0]), s = status(r);
+      var r = recOf(p, e[0]), s = status(r);
       if (s === 'done') n++;
-      return '<td class="c">' + (s === 'done' ? '<span class="pill done" title="' + esc(day(r.completed)) + '">' + esc(day(r.completed)) + '</span>' : s === 'doing' ? pill('doing') : '<span class="muted">-</span>') + '</td>';
+      return '<td class="c">' + (s === 'done' ? '<span class="pill done">' + total(r) + '</span>' + (r.test.waiting ? ' <span class="muted" title="answers waiting for your decision">⏳' + r.test.waiting + '</span>' : '') : s === 'doing' ? '<span class="pill doing">' + (r.test ? 'log?' : r.log ? 'test?' : 'opened') + '</span>' : '<span class="muted">-</span>') + '</td>';
     }).join('') + '<td class="c"><strong>' + n + '</strong> / ' + D.experiments.length + '</td></tr>';
   });
   $('main').innerHTML = h + '</table>';
 }
 
-function detailRows(ppl, unit) {
-  return ppl.map(function (p) {
-    var r = recOf(p.id, unit);
-    return { p: p, r: r, s: status(r) };
-  });
-}
+function detailRows(ppl, unit) { return ppl.map(function (p) { var r = recOf(p, unit); return { p: p, r: r, s: status(r) }; }); }
+var dash = '<span class="muted">-</span>';
 
 function renderDetail(ppl) {
-  var unit = $('exp').value;
-  var h = '<p class="note">Time counts only while the page was open and in use (2 minutes without a key or click stops the clock). Blocked pastes: tries to paste into the code editor.</p>';
-  h += '<table><tr><th>Student</th><th>Class</th><th>Status</th><th class="c">Aim</th><th class="c">Algorithm</th><th class="c">Test the algorithm</th><th class="c">Code it</th><th class="c">Ordering tries</th><th class="c">Code checks (passed)</th><th class="c">Blocked pastes</th><th>Completed on</th><th>Last seen</th></tr>';
-  detailRows(ppl, unit).forEach(function (x) {
-    var r = x.r || { time: {} };
+  var h = '<p class="note">' + draftNote() + ' Decide on waiting answers on the lab site, signed in with your teacher account.</p>';
+  h += '<table><tr><th>Student</th><th>Class</th><th>Status</th><th class="c">Test</th><th class="c">Waiting</th><th class="c">Programs</th><th class="c">Draft total</th><th class="c">Retries</th><th class="c">Typing fixes</th><th class="c">Lines pasted in the log</th><th class="c">Pastes blocked in the test</th><th>Recorded on</th><th>Cloud Shell user</th><th>Log</th></tr>';
+  detailRows(ppl, $('exp').value).forEach(function (x) {
+    var r = x.r || {}, t = r.test, l = r.log, off = l && l.day && l.on !== l.day;
     h += '<tr><td>' + who(x.p) + '</td><td>' + esc(x.p.cls) + '</td><td>' + pill(x.s) + '</td>'
-      + '<td class="c">' + mins(r.time.aim) + '</td><td class="c">' + mins(r.time.algorithm) + '</td><td class="c">' + mins(r.time.order) + '</td><td class="c">' + mins(r.time.code) + '</td>'
-      + '<td class="c">' + (r.orderTries || '<span class="muted">-</span>') + (r.orderSolved ? ' ✓' : '') + '</td>'
-      + '<td class="c">' + (r.checks ? r.checks + ' (' + r.checksOk + ')' : '<span class="muted">-</span>') + '</td>'
-      + '<td class="c">' + (r.pastes ? '<strong style="color:var(--warn)">' + r.pastes + '</strong>' : '<span class="muted">0</span>') + '</td>'
-      + '<td>' + esc(day(r.completed)) + '</td><td class="muted">' + esc(day(r.last)) + '</td></tr>';
+      + '<td class="c">' + (t ? t.correct + ' / ' + t.of : dash) + '</td><td class="c">' + (t && t.waiting ? '⏳ ' + t.waiting : dash) + '</td>'
+      + '<td class="c">' + (l ? l.done + ' / ' + l.of : dash) + '</td><td class="c">' + (total(r) === null ? dash : '<strong>' + total(r) + '</strong> / ' + MAX()) + '</td>'
+      + '<td class="c">' + (l ? l.retries : dash) + '</td><td class="c">' + (l ? l.fixes : dash) + '</td><td class="c">' + (l ? l.pasted : dash) + '</td><td class="c">' + (r.pastes || dash) + '</td>'
+      + '<td>' + (l ? esc(l.on) + (off ? ' <strong style="color:var(--warn)">lab day was ' + esc(l.day) + '</strong>' : '') : dash) + '</td>'
+      + '<td>' + (l ? esc(l.user || '?') + (l.check !== 'ok' ? ' <strong style="color:var(--warn)">' + esc(l.check) + '</strong>' : '') : dash) + '</td>'
+      + '<td>' + (l && /^https:\/\//.test(l.url) ? '<a target="_blank" rel="noopener" href="' + esc(l.url) + '">open</a>' : dash) + '</td></tr>';
   });
   $('main').innerHTML = h + '</table>';
 }
@@ -297,11 +255,12 @@ function renderExps(ppl) {
   var h = '<div class="cards">';
   D.experiments.forEach(function (e, i) {
     var rows = detailRows(ppl, e[0]);
-    var done = rows.filter(function (x) { return x.s === 'done'; }), doing = rows.filter(function (x) { return x.s === 'doing'; }), none = rows.filter(function (x) { return x.s === 'none'; });
-    var names = function (l, withDate) { return l.length ? l.map(function (x) { return esc(x.p.name || x.p.login) + (withDate ? ' <span class="muted">(' + esc(day(x.r.completed)) + ')</span>' : ''); }).join(', ') : '<span class="muted">nobody</span>'; };
+    var pick = function (s) { return rows.filter(function (x) { return x.s === s; }); };
+    var names = function (l) { return l.length ? l.map(function (x) { return esc(x.p.name || x.p.rollNo); }).join(', ') : '<span class="muted">nobody</span>'; };
+    var done = pick('done'), doing = pick('doing'), none = pick('none');
     h += '<div class="card"><h3>' + (i + 1) + '. ' + esc(e[1]) + '</h3>'
       + '<div>' + pill('done') + ' <strong>' + done.length + '</strong> &nbsp; ' + pill('doing') + ' <strong>' + doing.length + '</strong> &nbsp; ' + pill('none') + ' <strong>' + none.length + '</strong></div>'
-      + '<p class="names"><strong>Done:</strong> ' + names(done, true) + '</p>'
+      + '<p class="names"><strong>Test and log in:</strong> ' + names(done) + '</p>'
       + '<p class="names"><strong>Started:</strong> ' + names(doing) + '</p>'
       + '<p class="names"><strong>Not started:</strong> ' + names(none) + '</p></div>';
   });
@@ -309,11 +268,11 @@ function renderExps(ppl) {
 }
 
 function exportRows() {
-  var ppl = shownPeople(), rows = [['Roll No', 'Name', 'Class', 'Experiment', 'Status', 'Aim (min)', 'Algorithm (min)', 'Test the algorithm (min)', 'Code it (min)', 'Ordering tries', 'Code checks', 'Checks passed', 'Blocked pastes', 'Completed on']];
-  D.experiments.forEach(function (e) {
+  var ppl = shownPeople(), rows = [['Roll No', 'Name', 'Class', 'Experiment', 'Test correct', 'Test questions', 'Waiting for decision', 'Programs done', 'Programs', 'DRAFT test mark', 'DRAFT log mark', 'DRAFT total', 'Retries', 'Typing fixes', 'Recorded on', 'Lab day', 'Cloud Shell user', 'Name check', 'Saved on']];
+  D.experiments.forEach(function (e, i) {
     detailRows(ppl, e[0]).forEach(function (x) {
-      var r = x.r || { time: {} }, m = function (s) { return Math.round((s || 0) / 6) / 10; };
-      rows.push([x.p.login, x.p.name, x.p.cls, e[1], x.s === 'done' ? 'Done' : x.s === 'doing' ? 'Started' : 'Not started', m(r.time.aim), m(r.time.algorithm), m(r.time.order), m(r.time.code), r.orderTries || 0, r.checks || 0, r.checksOk || 0, r.pastes || 0, day(r.completed)]);
+      var r = x.r || {}, t = r.test || {}, l = r.log || {}, v = function (y) { return y === null || y === undefined ? '' : y; };
+      rows.push([x.p.rollNo, x.p.name, x.p.cls, (i + 1) + '. ' + e[1], v(t.correct), v(t.of), v(t.waiting), v(l.done), v(l.of), v(testMark(r)), v(logMark(r)), v(total(r)), v(l.retries), v(l.fixes), v(l.on), v(l.day), v(l.user), v(l.check), day(r.saved)]);
     });
   });
   return rows;
@@ -329,6 +288,6 @@ $('export').onclick = function () {
   $('msg').textContent = 'Saving…';
   google.script.run.withSuccessHandler(function (m) { $('msg').textContent = m; }).withFailureHandler(function (e) { $('problem').textContent = e.message; }).exportLabTable(exportRows());
 };
-google.script.run.withSuccessHandler(start).withFailureHandler(function (e) { $('problem').textContent = 'Could not read the Sheet: ' + e.message; }).labDashboardData();
+google.script.run.withSuccessHandler(function (t) { start(t); if (D && D.note) $('problem').textContent = D.note; }).withFailureHandler(function (e) { $('problem').textContent = 'Could not read the Sheet: ' + e.message; }).labDashboardData();
 </script>
 </body></html>`;

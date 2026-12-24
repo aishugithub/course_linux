@@ -1,0 +1,69 @@
+Script started on 2026-12-24 13:11:17+05:30 [TERM="xterm-256color" TTY="/dev/pts/0" COLUMNS="60" LINES="30"]
+[?2004h]0;meena_r@cloudshell: ~[01;32mmeena_r@cloudshell[00m:[01;34m~[00m[01;33m (bio-lab-2026)[00m$ cd mygenome
+[?2004l[?2004h]0;meena_r@cloudshell: ~/mygenome[01;32mmeena_r@cloudshell[00m:[01;34m~/mygenome[00m[01;33m (bio-lab-2026)[00m$ cat > hi.sh
+[?2004l#!/bin/bash
+greet() {
+echo "Welcome to the Bioinformatics Linux Lab"
+}
+greet
+echo "Calling the function twice:"
+greet
+greet
+[?2004h]0;meena_r@cloudshell: ~/mygenome[01;32mmeena_r@cloudshell[00m:[01;34m~/mygenome[00m[01;33m (bio-lab-2026)[00m$ bash hi.sh
+[?2004lWelcome to the Bioinformatics Linux Lab
+Calling the function twice:
+Welcome to the Bioinformatics Linux Lab
+Welcome to the Bioinformatics Linux Lab
+[?2004h]0;meena_r@cloudshell: ~/mygenome[01;32mmeena_r@cloudshell[00m:[01;34m~/mygenome[00m[01;33m (bio-lab-2026)[00m$ cat > card.sh
+[?2004l#!/bin/bash
+patient_card() {
+echo "Name : $1"
+echo "Age  : $2"
+echo "Ward : $3"
+}
+patient_card Latha 41 "Maternity"
+patient_card Nila 29 "Eye clinic"
+[?2004h]0;meena_r@cloudshell: ~/mygenome[01;32mmeena_r@cloudshell[00m:[01;34m~/mygenome[00m[01;33m (bio-lab-2026)[00m$ bash card.sh
+[?2004lName : Latha
+Age  : 41
+Ward : Maternity
+Name : Nila
+Age  : 29
+Ward : Eye clinic
+[?2004h]0;meena_r@cloudshell: ~/mygenome[01;32mmeena_r@cloudshell[00m:[01;34m~/mygenome[00m[01;33m (bio-lab-2026)[00m$ cat > mybmi.sh [A[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[Kh
+[?2004l#!/bin/bash
+bmi() {
+echo "scale=2; $1 / ($2 * $2)" | bc
+}
+read -p "Enter weight in kg: " w
+read -p "Enter height in metres: " h
+result=$(bmi $w $h)
+echo "BMI = $result"
+[?2004h]0;meena_r@cloudshell: ~/mygenome[01;32mmeena_r@cloudshell[00m:[01;34m~/mygenome[00m[01;33m (bio-lab-2026)[00m$ bash mybmi.sh
+[?2004lEnter weight in kg: 50
+Enter height in metres: 1.55
+BMI = 20.83
+[?2004h]0;meena_r@cloudshell: ~/mygenome[01;32mmeena_r@cloudshell[00m:[01;34m~/mygenome[00m[01;33m (bio-lab-2026)[00m$ cat > titles.s h
+[?2004l#!/bin/bash
+line() {
+echo "=========================="
+}
+banner() {
+line
+echo "   $1"
+line
+}
+banner "Patient Report"
+banner "Gene Report"
+[?2004h]0;meena_r@cloudshell: ~/mygenome[01;32mmeena_r@cloudshell[00m:[01;34m~/mygenome[00m[01;33m (bio-lab-2026)[00m$ chmod u+x titl es.sh
+[?2004l[?2004h]0;meena_r@cloudshell: ~/mygenome[01;32mmeena_r@cloudshell[00m:[01;34m~/mygenome[00m[01;33m (bio-lab-2026)[00m$ ./titles.sh
+[?2004l==========================
+   Patient Report
+==========================
+==========================
+   Gene Report
+==========================
+[?2004h]0;meena_r@cloudshell: ~/mygenome[01;32mmeena_r@cloudshell[00m:[01;34m~/mygenome[00m[01;33m (bio-lab-2026)[00m$ exit
+[?2004lexit
+
+Script done on 2026-12-24 13:11:52+05:30 [COMMAND_EXIT_CODE="0"]

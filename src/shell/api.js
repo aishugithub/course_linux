@@ -57,7 +57,8 @@ export async function fetchProgress(student, courseId) {
   const data = await post('getProgress', { token: student.token, rollNo: student.rollNo, courseId });
   if (data && data.code === 'SESSION') return { ok: false, expired: true, units: [] };
   if (!data || !Array.isArray(data.completedUnits)) return { ok: false, expired: false, units: [] };
-  return { ok: true, expired: false, units: data.completedUnits };
+  // role: 'teacher' or '' from the Sheet (role.js); undefined from an older backend.
+  return { ok: true, expired: false, units: data.completedUnits, role: typeof data.role === 'string' ? data.role : undefined };
 }
 
 // Kept for the certificate screens: just the list (empty when unreachable).
@@ -81,3 +82,13 @@ export const changePassword = (student, oldPassword, newPassword) =>
 // out, the backend answers with the All classes settings. A short timeout, so
 // a slow backend never holds the page up (visibility.js keeps the last answer).
 export const fetchVisibility = (token) => post('getVisibility', token ? { token } : {}, 8000);
+
+// The lab's records (LabRecords.gs). Whose they are comes from the token; the
+// teacher calls are refused by the server for anyone else.
+export const labMine = (token, unitId) => post('labMine', { token, unitId });
+export const labSaveTest = (token, unitId, payload) => post('labSaveTest', { token, unitId, ...payload }, 30000);
+export const labPractice = (token, unitId, answers) => post('labPractice', { token, unitId, answers }, 30000);
+export const labSaveLog = (token, unitId, payload) => post('labSaveLog', { token, unitId, ...payload }, 60000);
+export const labLogText = (token, unitId, login) => post('labLogText', { token, unitId, ...(login ? { login } : {}) }, 60000);
+export const labTeacher = (token, unitId) => post('labTeacher', { token, unitId }, 30000);
+export const labVerdict = (token, payload) => post('labVerdict', { token, ...payload }, 30000);

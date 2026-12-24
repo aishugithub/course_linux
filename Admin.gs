@@ -16,6 +16,8 @@
 //    State  on / off. With no row an item is on, except items marked
 //           defaultOff in the course config (the lab), which stay off until
 //           switched on.
+//  The view "Lab days" sets the day each class does an experiment (LabRecords.gs):
+//  a session log from another day is shown with a warning, never refused.
 //  Needs Roster.gs (classes) and, for password resets, Passwords.gs.
 // ============================================================
 
@@ -73,6 +75,7 @@ function adminConsoleData() {
     classes: rosterClasses(),
     rows: visibilityRows_(),
     canReset: typeof teacherResetPassword === 'function',
+    labDays: typeof labDayRows_ === 'function' ? labDayRows_() : null,
   });
 }
 
@@ -195,6 +198,7 @@ const ADMIN_CONSOLE_HTML = String.raw`<!doctype html>
   <div id="app" style="display:none">
     <div class="tabs">
       <button class="tab on" data-view="vis">What students see</button>
+      <button class="tab" data-view="days">Lab days</button>
       <button class="tab" data-view="pw">Reset a password</button>
     </div>
     <div id="view"></div>
@@ -308,6 +312,32 @@ function renderVis() {
   };
 }
 
+// ── lab days ──
+function dayRow(unit, cls) {
+  var l = S.data.labDays || [];
+  for (var i = 0; i < l.length; i++) if (l[i].unitId === unit && l[i].cls === cls) return l[i].date;
+  return '';
+}
+function renderDays() {
+  if (!S.data.labDays) { $('view').innerHTML = '<div class="err">Lab days need <strong>LabRecords.gs</strong> in this Apps Script project. Add it, then reopen this console.</div>'; return; }
+  var cols = ['ALL'].concat(S.data.classes), labs = [];
+  S.manifest.modules.forEach(function (m) { m.units.forEach(function (u) { if (/^LabExp\d+$/.test(u.unitId)) labs.push(u); }); });
+  var html = '<div class="note">The day each class does an experiment. A session log recorded on another day is shown with a warning, to the student and to you; it is never refused. A class without its own day uses the All classes day. Clear a date to remove it.</div>'
+    + '<div class="card" style="overflow-x:auto"><table style="border-collapse:collapse;width:100%"><tr><th style="text-align:left;padding:8px 14px">Experiment</th>'
+    + cols.map(function (c) { return '<th style="text-align:left;padding:8px 10px">' + (c === 'ALL' ? 'All classes' : 'Class ' + esc(c)) + '</th>'; }).join('') + '</tr>';
+  labs.forEach(function (u) {
+    html += '<tr style="border-top:1px solid var(--border)"><td style="padding:8px 14px"><span class="code">' + esc(u.unitId.replace('LabExp', 'EXP ')) + '</span> ' + esc(u.title) + '</td>'
+      + cols.map(function (c) { return '<td style="padding:8px 10px"><input type="date" data-unit="' + esc(u.unitId) + '" data-daycls="' + esc(c) + '" value="' + esc(dayRow(u.unitId, c)) + '"' + (S.busy ? ' disabled' : '') + '></td>'; }).join('') + '</tr>';
+  });
+  $('view').innerHTML = html + '</table></div>';
+  each('input[data-unit]', function (x) { x.onchange = function () {
+    S.busy = true; status('Saving\u2026'); problem('');
+    google.script.run.withSuccessHandler(function (rows) { S.busy = false; S.data.labDays = JSON.parse(rows); status('Lab day saved.'); render(); })
+      .withFailureHandler(function (e) { S.busy = false; status(''); problem('<div class="err">' + esc(e.message) + '</div>'); render(); })
+      .saveLabDay(x.getAttribute('data-unit'), x.getAttribute('data-daycls'), x.value);
+  }; });
+}
+
 function suggestTemp() {
   var words = ['linux', 'shell', 'folder', 'prompt', 'script', 'sort'];
   return words[Math.floor(Math.random() * words.length)] + '-' + (1000 + Math.floor(Math.random() * 9000));
@@ -330,7 +360,7 @@ function renderPw() {
   };
 }
 
-function render() { if (S.view === 'vis') renderVis(); else renderPw(); }
+function render() { if (S.view === 'vis') renderVis(); else if (S.view === 'days') renderDays(); else renderPw(); }
 function each(sel, fn) { Array.prototype.forEach.call(document.querySelectorAll(sel), fn); }
 each('.tabs .tab[data-view]', function (b) {
   b.onclick = function () { S.view = b.getAttribute('data-view'); each('.tab[data-view]', function (x) { x.className = 'tab' + (x === b ? ' on' : ''); }); problem(''); render(); };

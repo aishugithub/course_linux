@@ -1,7 +1,7 @@
 // ── Tab 3: upload today's session log; it is checked here in the browser (logcheck.js) ──
 import { useRef, useState } from "react";
 import { T, MONO, CODE_FONT, tint } from "../kit/theme.js";
-import { Kicker, Title, Lead, Card, Code, Chip, DemoNote, Button } from "./ui.jsx";
+import { Kicker, Title, Lead, Card, Code, Chip, DemoNote, Button, SendLine } from "./ui.jsx";
 
 const MAX_BYTES = 2 * 1024 * 1024;
 const STATUS = {
@@ -92,7 +92,7 @@ export function Report({ r }) {
   );
 }
 
-export default function LogUpload({ exp, file, log, samples, demo, labDay, onLabDay, onLog, onNext }) {
+export default function LogUpload({ exp, file, log, samples, demo, teacher, send, onRetry, labDay, onLabDay, onLog, onNext }) {
   const input = useRef(null);
   const [drag, setDrag] = useState(false);
   const [err, setErr] = useState("");
@@ -124,6 +124,13 @@ export default function LogUpload({ exp, file, log, samples, demo, labDay, onLab
         </DemoNote>
       )}
 
+      {teacher && (
+        <Card accent={T.amber} style={{ marginBottom: 14, fontSize: 14, lineHeight: 1.6, color: T.slate }}>
+          <strong>Teacher account:</strong> uploading is optional for you. A file you choose here is checked on this page only; it is not stored and not in the class list.
+        </Card>
+      )}
+      {!demo && !teacher && labDay && <div style={{ fontSize: 14, color: T.slate, marginBottom: 12 }}>Your class's lab day for this experiment: <strong>{labDay}</strong></div>}
+
       <div onClick={() => input.current?.click()}
         onDragOver={(e) => { e.preventDefault(); setDrag(true); }} onDragLeave={() => setDrag(false)}
         onDrop={(e) => { e.preventDefault(); setDrag(false); read(e.dataTransfer.files?.[0]); }}
@@ -135,7 +142,7 @@ export default function LogUpload({ exp, file, log, samples, demo, labDay, onLab
       </div>
       {err && <div style={{ color: T.red, marginBottom: 10 }}>{err}</div>}
 
-      {demo && samples?.length > 0 && (
+      {(demo || teacher) && samples?.length > 0 && (
         <div style={{ marginBottom: 18, fontSize: 14, color: T.slate }}>
           <div style={{ marginBottom: 6 }}>Or try a sample log, recorded with <Code>script</Code> in a real bash, typed key by key with typos:</div>
           <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
@@ -155,11 +162,12 @@ export default function LogUpload({ exp, file, log, samples, demo, labDay, onLab
             Checked: <strong style={{ color: T.text }}>{log.name}</strong>{log.sample ? " (sample)" : ""}, {new Date(log.at).toLocaleString("en-IN")}
             {log.name && !log.name.includes(file.replace(".txt", "")) && <span style={{ color: T.orange }}> · the file name is not {file}: is it today's?</span>}
           </div>
+          <SendLine send={send} onRetry={onRetry} />
           <Report r={log.report} />
-          <Card accent={T.blue} style={{ marginTop: 14, fontSize: 14, lineHeight: 1.6, color: T.slate }}>
+          {!teacher && <Card accent={T.blue} style={{ marginTop: 14, fontSize: 14, lineHeight: 1.6, color: T.slate }}>
             Your Cloud Shell name <strong style={{ color: T.text }}>{log.report.user || "?"}</strong> is linked to your Foothold account with your
             first log. Every later log must show the same name.
-          </Card>
+          </Card>}
           <Button onClick={onNext} style={{ marginTop: 16 }}>Continue → My marks</Button>
         </>
       )}

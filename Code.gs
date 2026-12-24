@@ -16,8 +16,9 @@ function doPost(e) {
     body.__post = true; // report actions are refused unless they arrive as a POST (keeps tokens out of URLs)
     // A report save reads, compares and rewrites the student's draft, so it must
     // never run beside another request. The browser tries again a little later.
-    const result = !locked && body.action === 'reportSave'
-      ? { success: false, busy: true, message: 'The server is busy. Your work is kept on this device and will be saved in a moment.' }
+    // The lab's saves (LabRecords.gs) read, compare and then write in the same way.
+    const result = !locked && ['reportSave', 'labSaveTest', 'labSaveLog', 'labVerdict'].indexOf(String(body.action)) !== -1
+      ? { success: false, busy: true, message: 'The server is busy. Your work is kept on this device. Please try again in a moment.' }
       : routeAction(body);
     return ContentService.createTextOutput(JSON.stringify(result)).setMimeType(ContentService.MimeType.JSON);
   } catch (err) {
@@ -35,6 +36,13 @@ function handleRequest(params) {
   }
 }
 
+// Text that came from a browser, ready for a cell: cut to size, and never read by
+// Sheets as a formula (=, +, - or @ in front gets an apostrophe, which Sheets hides).
+function safeText_(v, max) {
+  const s = String(v == null ? '' : v).trim().slice(0, max || 200);
+  return /^[=+\-@]/.test(s) ? "'" + s : s;
+}
+
 const USE_POST = { success: false, code: 'OLD_PAGE', message: 'This page is out of date. Please refresh it (Ctrl+F5) and try again.' };
 
 function routeAction(body) {
@@ -50,7 +58,15 @@ function routeAction(body) {
     case 'confirmReset':   return body.__post ? confirmReset(body) : USE_POST;     // Passwords.gs
     case 'changePassword': return body.__post ? changePassword(body) : USE_POST;   // Passwords.gs
     case 'getVisibility': return handleGetVisibility(body);   // Admin.gs
-    case 'logLabEvents': return handleLogLabEvents(body);   // LabDashboard.gs (optional: the lab)
+    case 'logLabEvents': return handleLogLabEvents(body);   // LabDashboard.gs
+    // The lab's records (LabRecords.gs). All need a sign-in; labTeacher and labVerdict a teacher account.
+    case 'labMine':      return withSession(body, handleLabMine);
+    case 'labSaveTest':  return withSession(body, handleLabSaveTest);
+    case 'labPractice':  return withSession(body, handleLabPractice);
+    case 'labSaveLog':   return withSession(body, handleLabSaveLog);
+    case 'labLogText':   return withSession(body, handleLabLogText);
+    case 'labTeacher':   return withTeacher_(body, handleLabTeacher);
+    case 'labVerdict':   return withTeacher_(body, handleLabVerdict);
     default:             return { success: false, message: 'Unknown action' };
   }
 }
@@ -96,12 +112,12 @@ function handleLogEvent(body) {
   }
   sheet.appendRow([
     new Date().toISOString(),
-    body.anonId || '',
-    body.userId || '',
-    body.eventType || '',
-    body.courseId || '',
-    body.unitId || '',
-    body.detail || '',
+    safeText_(body.anonId, 80),
+    safeText_(body.userId, 120),
+    safeText_(body.eventType, 60),
+    safeText_(body.courseId, 60),
+    safeText_(body.unitId, 80),
+    safeText_(body.detail, 2000),
   ]);
   return { success: true };
 }
@@ -191,6 +207,7 @@ function handleLogin(body) {
   const data  = sheet.getDataRange().getValues();
   const who   = String(body.rollNo || '').trim().toLowerCase();
   const given = String(body.password || '').trim();
+  const roleIdx = roleIndexIn_(data[0]);
   if (!who || !given) return { success: false, message: 'Invalid roll number or password.' };
   for (let i = 1; i < data.length; i++) {
     const [rollNo, password, name, batch, email] = data[i];
@@ -199,9 +216,63 @@ function handleLogin(body) {
     if (String(password).indexOf(HASH_PREFIX) !== 0) {
       sheet.getRange(i + 1, 2).setValue(newPasswordHash(given));   // upgrade a plain-text cell
     }
-    return { success: true, mustChange: isMustChange(data[i][5]), student: { rollNo: String(rollNo), name, batch, email, token: createSession(rollNo) } };   // mustChange: Passwords.gs
+    const role = roleIdx < 0 ? '' : roleOf_(data[i][roleIdx]);
+    return { success: true, mustChange: isMustChange(data[i][5]), student: { rollNo: String(rollNo), name, batch, email, role, token: createSession(rollNo) } };   // mustChange: Passwords.gs
   }
   return { success: false, message: 'Invalid roll number or password.' };
+}
+
+// ------------------------------------------------------------
+// Teacher accounts (2026-12-17). The Students tab has a "Role" column
+// (found by its header, after the other columns): "Teacher" marks a teacher
+// account, empty means a student. Sign-in and getProgress send the role to
+// the site, which then opens every gate and shows every answer, and says
+// on screen that it does so because this is a teacher account. The lab
+// dashboard and class list leave teacher accounts out. Set or clear it from the Sheet:
+// Foothold → Make a teacher account… / Remove teacher access… (Passwords.gs).
+// The site never sets the role itself.
+// ------------------------------------------------------------
+const ROLE_HEADER = 'Role';
+const MIN_ROLE_COL = 7;   // never before column G: F is MustChange (Passwords.gs)
+
+function roleOf_(cell) {
+  return String(cell == null ? '' : cell).trim().toLowerCase() === 'teacher' ? 'teacher' : '';
+}
+
+// 0-based index of the Role column in a header row, or -1.
+function roleIndexIn_(header) {
+  return (header || []).map(function (h) { return String(h == null ? '' : h).trim().toLowerCase(); }).indexOf('role');
+}
+
+// 1-based Role column of the Students tab. With create, adds the header
+// (after the last used column, never before G) when it is missing.
+function roleColumn_(sheet, create) {
+  const width = Math.max(sheet.getLastColumn(), 1);
+  const idx = roleIndexIn_(sheet.getRange(1, 1, 1, width).getValues()[0]);
+  if (idx >= 0) return idx + 1;
+  if (!create) return 0;
+  const col = Math.max(width + 1, MIN_ROLE_COL);
+  sheet.getRange(1, col).setValue(ROLE_HEADER);
+  return col;
+}
+
+// { login (lower case): true } for every teacher account.
+function teacherLogins_() {
+  const out = {};
+  const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName('Students');
+  if (!sheet) return out;
+  const data = sheet.getDataRange().getValues();
+  const idx = roleIndexIn_(data[0]);
+  if (idx < 0) return out;
+  for (let i = 1; i < data.length; i++) {
+    const login = String(data[i][0] == null ? '' : data[i][0]).trim().toLowerCase();
+    if (login && roleOf_(data[i][idx])) out[login] = true;
+  }
+  return out;
+}
+
+function roleOfLogin_(login) {
+  return teacherLogins_()[String(login == null ? '' : login).trim().toLowerCase()] ? 'teacher' : '';
 }
 
 // ------------------------------------------------------------
@@ -220,14 +291,14 @@ function handleLogin(body) {
 function handleRegister(body) {
   const email = String(body.username || '').trim().toLowerCase();
   const password = String(body.password || '').trim();
-  const name = String(body.name || '').trim();
+  const name = safeText_(body.name, 120);
 
   if (!email || !password || !name) {
     return { success: false, message: 'Name, email, and password are all required.' };
   }
   // Very light email shape check -- the real validation (does this
   // inbox exist) isn't something Apps Script can do, so we don't try.
-  if (email.indexOf('@') === -1) {
+  if (email.indexOf('@') < 1 || /^[=+\-']/.test(email) || email.length > 120) {
     return { success: false, message: 'Please enter a valid email address.' };
   }
   if (password.length < 6) {
@@ -305,7 +376,8 @@ function handleGetProgress(body) {
       units.push(String(data[i][2]));
     }
   }
-  return { success: true, completedUnits: units };
+  // role: so a stored sign-in follows the Sheet when a teacher account is made or removed.
+  return { success: true, completedUnits: units, role: roleOfLogin_(rollNo) };
 }
 
 // Run ONCE, on a new, empty Sheet. It refuses to run on a Sheet that already
@@ -326,6 +398,7 @@ function setupSheets() {
   progress.clearContents();
   progress.appendRow(['RollNo', 'CourseId', 'UnitId', 'CompletedAt']);
   setupAdminSheets_();   // Admin.gs: Visibility tab + example roster tab
+  setupLabSheets_();     // LabRecords.gs: the lab's tabs
   installWeeklySignal();
   return 'Sheets created successfully!';
 }
@@ -377,8 +450,17 @@ function sessionRollNo(token) {
   return null;
 }
 
+// Teacher-only actions: the role is read from the Sheet on every request, never
+// from the browser and never from a cache.
+function withTeacher_(body, handler) {
+  return withSession(body, function (b, login) {
+    if (roleOfLogin_(login) !== 'teacher') return { success: false, code: 'TEACHER', message: 'Only a teacher account can do this.' };
+    return handler(b, login);
+  });
+}
+
 function withSession(body, handler) {
-  if (!body.__post) return { success: false, message: 'Use POST for report actions.' };
+  if (!body.__post) return { success: false, message: 'Please refresh the page (Ctrl+F5) and try again.' };
   const rollNo = sessionRollNo(body.token);
   if (!rollNo) return { success: false, code: 'SESSION', message: 'Your sign-in has expired. Please sign in again.' };
   return handler(body, rollNo);

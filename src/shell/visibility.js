@@ -14,12 +14,15 @@
 //
 //  Hidden items keep their saved progress; they just leave the course %
 //  and the certificate rules (Dashboard.jsx, completion.js).
+//  A teacher account (role.js) sees every item; what is off for students
+//  is tagged "Off for students" (the ...OffForStudents checks).
 // ============================================================
 
 import { useSyncExternalStore } from 'react';
 import COURSE_CONFIG from '../../config/course.config.js';
 import { fetchVisibility } from './api.js';
 import SITE from '../../config/site.js';
+import { isTeacher, onRoleChange } from './role.js';
 
 const CACHE_KEY = 'foothold_visibility_v1';
 
@@ -49,22 +52,28 @@ export function stateOf(key, defaultOff = false) {
   return s === 'on' || s === 'off' ? s : defaultOff ? 'off' : 'on';
 }
 
-export const moduleVisible = (mod) => !!mod && stateOf('M:' + mod.moduleId, mod.defaultOff) === 'on';
+const moduleOn = (mod) => !!mod && stateOf('M:' + mod.moduleId, mod.defaultOff) === 'on';
 
 // A unit that is not in the config (an old link) is left alone.
-export function unitVisible(unitId) {
+function unitOn(unitId) {
   const mod = MODULE_OF[unitId];
   if (!mod) return true;
-  return moduleVisible(mod) && stateOf('U:' + unitId, UNIT_CFG[unitId].defaultOff) === 'on';
+  return moduleOn(mod) && stateOf('U:' + unitId, UNIT_CFG[unitId].defaultOff) === 'on';
 }
 
 // n is the page's 1-based position in the lesson's own list of sections.
-export const sectionVisible = (unitId, n) => stateOf(`S:${unitId}:${n}`) === 'on';
+export const sectionVisible = (unitId, n) => isTeacher() || stateOf(`S:${unitId}:${n}`) === 'on';
 
-// React: re-render when the map changes. Returns a number that changes with it.
-const subscribe = (f) => { listeners.add(f); return () => listeners.delete(f); };
+export const moduleVisible = (mod) => !!mod && (isTeacher() || moduleOn(mod));
+export const unitVisible = (unitId) => isTeacher() || unitOn(unitId);
+export const moduleOffForStudents = (mod) => !!mod && !moduleOn(mod);
+export const unitOffForStudents = (unitId) => !unitOn(unitId);
+
+// React: re-render when the map (or the teacher role) changes. Returns a
+// number that changes with either.
+const subscribe = (f) => { listeners.add(f); const off = onRoleChange(f); return () => { listeners.delete(f); off(); }; };
 export function useVisibility() {
-  return useSyncExternalStore(subscribe, () => version);
+  return useSyncExternalStore(subscribe, () => version * 2 + (isTeacher() ? 1 : 0));
 }
 
 // Ask the backend for the switches that apply to this learner (their class,

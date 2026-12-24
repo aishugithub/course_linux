@@ -1,0 +1,97 @@
+Script started on 2026-12-24 13:04:51+05:30 [TERM="xterm-256color" TTY="/dev/pts/0" COLUMNS="60" LINES="30"]
+[?2004h]0;meena_r@cloudshell: ~[01;32mmeena_r@cloudshell[00m:[01;34m~[00m[01;33m (bio-lab-2026)[00m$ cd mygenome
+[?2004l[?2004h]0;meena_r@cloudshell: ~/mygenome[01;32mmeena_r@cloudshell[00m:[01;34m~/mygenome[00m[01;33m (bio-lab-2026)[00m$ cat > heart.sh [A[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[Kh
+[?2004l#!/bin/bash
+read -p "Enter pulse rate (beats per minute): " pulse
+if [ $pulse -gt 100 ]; then
+echo "Pulse is high - please rest and check again."
+fi
+echo "Thank you."
+[?2004h]0;meena_r@cloudshell: ~/mygenome[01;32mmeena_r@cloudshell[00m:[01;34m~/mygenome[00m[01;33m (bio-lab-2026)[00m$ chmod +x heart .sh
+[?2004l[?2004h]0;meena_r@cloudshell: ~/mygenome[01;32mmeena_r@cloudshell[00m:[01;34m~/mygenome[00m[01;33m (bio-lab-2026)[00m$ ./heart.sh
+[?2004lEnter pulse rate (beats per minute): 66
+Thank you.
+[?2004h]0;meena_r@cloudshell: ~/mygenome[01;32mmeena_r@cloudshell[00m:[01;34m~/mygenome[00m[01;33m (bio-lab-2026)[00m$ ./heart.sh
+[?2004lEnter pulse rate (beats per minute): 131
+Pulse is high - please rest and check again.
+Thank you.
+[?2004h]0;meena_r@cloudshell: ~/mygenome[01;32mmeena_r@cloudshell[00m:[01;34m~/mygenome[00m[01;33m (bio-lab-2026)[00m$ cat > mybmi.sh [A[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[Kh
+[?2004l#!/bin/bash
+read -p "Enter weight in kg: " w
+read -p "Enter height in metres: " h
+bmi=$(echo "scale=2; $w / ($h * $h)" | bc)
+echo "BMI = $bmi"
+if [ $(echo "$bmi < 25" | bc) -eq 1 ]
+then
+echo "Normal range"
+else
+echo "Above the normal range"
+fi
+[?2004h]0;meena_r@cloudshell: ~/mygenome[01;32mmeena_r@cloudshell[00m:[01;34m~/mygenome[00m[01;33m (bio-lab-2026)[00m$ bash mybmi.sh
+[?2004lEnter weight in kg: 88
+Enter height in metres: 1.6
+BMI = 34.37
+Above the normal range
+[?2004h]0;meena_r@cloudshell: ~/mygenome[01;32mmeena_r@cloudshell[00m:[01;34m~/mygenome[00m[01;33m (bio-lab-2026)[00m$ bash mybmi.sh
+[?2004lEnter weight in kg: 50
+Enter height in metres: 1.55
+BMI = 20.83
+Normal range
+[?2004h]0;meena_r@cloudshell: ~/mygenome[01;32mmeena_r@cloudshell[00m:[01;34m~/mygenome[00m[01;33m (bio-lab-2026)[00m$ cat > pressure .sh
+[?2004l#!/bin/bash
+read -p "Enter systolic pressure (mm Hg): " sys
+read -p "Enter diastolic pressure (mm Hg): " dia
+if [ $sys -ge 140 ]
+then
+echo "Blood pressure: HIGH"
+else
+if [ $dia -lt 60 ]
+then
+echo "Blood pressure: LOW"
+else
+echo "Blood pressure: NORMAL"
+fi
+fi
+[?2004h]0;meena_r@cloudshell: ~/mygenome[01;32mmeena_r@cloudshell[00m:[01;34m~/mygenome[00m[01;33m (bio-lab-2026)[00m$ bash pressure. sh
+[?2004lEnter systolic pressure (mm Hg): 90
+Enter diastolic pressure (mm Hg): 50
+Blood pressure: LOW
+[?2004h]0;meena_r@cloudshell: ~/mygenome[01;32mmeena_r@cloudshell[00m:[01;34m~/mygenome[00m[01;33m (bio-lab-2026)[00m$ bash pressure. sh
+[?2004lEnter systolic pressure (mm Hg): 121
+Enter diastolic pressure (mm Hg): 79
+Blood pressure: NORMAL
+[?2004h]0;meena_r@cloudshell: ~/mygenome[01;32mmeena_r@cloudshell[00m:[01;34m~/mygenome[00m[01;33m (bio-lab-2026)[00m$ bash pressure. sh
+[?2004lEnter systolic pressure (mm Hg): 170
+Enter diastolic pressure (mm Hg): 99
+Blood pressure: HIGH
+[?2004h]0;meena_r@cloudshell: ~/mygenome[01;32mmeena_r@cloudshell[00m:[01;34m~/mygenome[00m[01;33m (bio-lab-2026)[00m$ cat > glucose. sh
+[?2004l#!/bin/bash
+read -p "Enter fasting blood sugar (mg/dL): " sugar
+if [ $sugar -lt 70 ]
+then
+echo "Low sugar (hypoglycaemia)"
+elif [ $sugar -lt 100 ]
+then
+echo "Normal"
+elif [ $sugar -lt 126 ]
+then
+echo "Prediabetes"
+else
+echo "Diabetes range"
+fi
+[?2004h]0;meena_r@cloudshell: ~/mygenome[01;32mmeena_r@cloudshell[00m:[01;34m~/mygenome[00m[01;33m (bio-lab-2026)[00m$ bash glucose.s h
+[?2004lEnter fasting blood sugar (mg/dL): 101
+Prediabetes
+[?2004h]0;meena_r@cloudshell: ~/mygenome[01;32mmeena_r@cloudshell[00m:[01;34m~/mygenome[00m[01;33m (bio-lab-2026)[00m$ bash glucose.s h
+[?2004lEnter fasting blood sugar (mg/dL): 88
+Normal
+[?2004h]0;meena_r@cloudshell: ~/mygenome[01;32mmeena_r@cloudshell[00m:[01;34m~/mygenome[00m[01;33m (bio-lab-2026)[00m$ bash glucose.s h
+[?2004lEnter fasting blood sugar (mg/dL): 240
+Diabetes range
+[?2004h]0;meena_r@cloudshell: ~/mygenome[01;32mmeena_r@cloudshell[00m:[01;34m~/mygenome[00m[01;33m (bio-lab-2026)[00m$ bash glucose.s h
+[?2004lEnter fasting blood sugar (mg/dL): 55
+Low sugar (hypoglycaemia)
+[?2004h]0;meena_r@cloudshell: ~/mygenome[01;32mmeena_r@cloudshell[00m:[01;34m~/mygenome[00m[01;33m (bio-lab-2026)[00m$ exit
+[?2004lexit
+
+Script done on 2026-12-24 13:05:56+05:30 [COMMAND_EXIT_CODE="0"]

@@ -1,0 +1,56 @@
+Script started on 2026-12-24 13:03:48+05:30 [TERM="xterm-256color" TTY="/dev/pts/2" COLUMNS="80" LINES="30"]
+[?2004h]0;arun_k@cloudshell: ~[01;32marun_k@cloudshell[00m:[01;34m~[00m[01;33m[00m$ cd biolab
+[?2004l[?2004h]0;arun_k@cloudshell: ~/biolab[01;32marun_k@cloudshell[00m:[01;34m~/biolab[00m[01;33m[00m$ cat > hello.sh
+[?2004l#!/bin/bash
+echo "Hello! Welcome to Linux Shell Scripting."
+echo "Today we learn output statements."
+printf "Course : %s\n" "CBS23SLU03"
+printf "Credit : %d\n" 1
+[?2004h]0;arun_k@cloudshell: ~/biolab[01;32marun_k@cloudshell[00m:[01;34m~/biolab[00m[01;33m[00m$ hello.sh
+[?2004lbash: hello.sh: command not found
+[?2004h]0;arun_k@cloudshell: ~/biolab[01;32marun_k@cloudshell[00m:[01;34m~/biolab[00m[01;33m[00m$ bash hello.sh
+[?2004lHello! Welcome to Linux Shell Scripting.
+Today we learn output statements.
+Course : CBS23SLU03
+Credit : 1
+[?2004h]0;arun_k@cloudshell: ~/biolab[01;32marun_k@cloudshell[00m:[01;34m~/biolab[00m[01;33m[00m$ ./hello.sh
+[?2004lbash: ./hello.sh: Permission denied
+[?2004h]0;arun_k@cloudshell: ~/biolab[01;32marun_k@cloudshell[00m:[01;34m~/biolab[00m[01;33m[00m$ cat > details.sh
+[?2004l#!/bin/bash
+course="Linux Shell Scripting"
+read -p "Enter your name: " name
+read -p "Enter your department: " dept
+echo "Name       : $name"
+echo "Department : $dept"
+echo "Course     : $course"
+[?2004h]0;arun_k@cloudshell: ~/biolab[01;32marun_k@cloudshell[00m:[01;34m~/biolab[00m[01;33m[00m$ bash details.sh
+[?2004lEnter your name: Arun
+Enter your department: Bioinformatics
+Name       : Arun
+Department : Bioinformatics
+Course     : Linux Shell Scripting
+[?2004h]0;arun_k@cloudshell: ~/biolab[01;32marun_k@cloudshell[00m:[01;34m~/biolab[00m[01;33m[00m$ cat > arith.sh
+[?2004l#!/bin/bash
+read -p "Enter first number: " a
+read -p "Enter second number: " b
+echo "Addition       : $((a + b))"
+echo "Subtraction    : $((a - b))"
+echo "Multiplication : $((a * b))"
+echo "Division       : $((a / b))"
+echo "Modulus        : $((a % b))"
+echo "Exponent       : $((a ** b))"
+[?2004h]0;arun_k@cloudshell: ~/biolab[01;32marun_k@cloudshell[00m:[01;34m~/biolab[00m[01;33m[00m$ bash arith.sh
+[?2004lEnter first number: 15
+Enter second number: 0
+Addition       : 15
+Subtraction    : 15
+Multiplication : 0
+arith.sh: line 7: a / b: division by 0 (error token is "b")
+arith.sh: line 8: a % b: division by 0 (error token is "b")
+Exponent       : 1
+[?2004h]0;arun_k@cloudshell: ~/biolab[01;32marun_k@cloudshell[00m:[01;34m~/biolab[00m[01;33m[00m$ cat wild.sh
+[?2004lcat: wild.sh: No such file or directory
+[?2004h]0;arun_k@cloudshell: ~/biolab[01;32marun_k@cloudshell[00m:[01;34m~/biolab[00m[01;33m[00m$ exit
+[?2004lexit
+
+Script done on 2026-12-24 13:04:27+05:30 [COMMAND_EXIT_CODE="1"]

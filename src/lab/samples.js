@@ -30,7 +30,33 @@ export const SAMPLES = {
     sample("exp05", "arun_k", "Arun", "conda-forge left out, seqkit stats typed in the wrong folder"),
     sample("exp05", "meena_r", "Meena", "all programs with her own folder names, conda switched on once"),
   ],
+  LabExp6: [
+    sample("exp06", "priya_s", "Priya", "all programs, a missing quote put right, ./hello.sh tried once before chmod"),
+    sample("exp06", "arun_k", "Arun", "./hello.sh never allowed to run, divided by 0, no wildcard script"),
+    sample("exp06", "meena_r", "Meena", "all programs with her own script names, sh in place of bash once"),
+  ],
+  LabExp7: [
+    sample("exp07", "priya_s", "Priya", "all programs and every branch, one run with no number typed"),
+    sample("exp07", "arun_k", "Arun", "no spaces inside [ ] at first, some branches never tried, no blood sugar script"),
+    sample("exp07", "meena_r", "Meena", "all programs with her own script names, branches in another order"),
+  ],
+  LabExp8: [
+    sample("exp08", "priya_s", "Priya", "all programs, done forgotten once, a codon in small letters"),
+    sample("exp08", "arun_k", "Arun", "an endless loop stopped with Ctrl+C and put right, one codon result missing"),
+    sample("exp08", "meena_r", "Meena", "all programs with her own script names and numbers"),
+  ],
+  LabExp9: [
+    sample("exp09", "priya_s", "Priya", "all programs, a function called before it was made"),
+    sample("exp09", "arun_k", "Arun", "a missing } put right, a comma in place of a decimal point, no banner"),
+    sample("exp09", "meena_r", "Meena", "all programs with her own script names, patients and titles"),
+  ],
+  LabExp10: [
+    sample("exp10", "priya_s", "Priya", "all programs, a wrong FASTA file name on the way"),
+    sample("exp10", "arun_k", "Arun", "a wrong file name after <, no RNA script, one file test missing"),
+    sample("exp10", "meena_r", "Meena", "all programs with her own files and patients"),
+  ],
 };
 
 // The lab day shown in the demo: the day these samples were recorded.
-export const SAMPLE_DAYS = { LabExp1: "2026-12-16", LabExp2: "2026-12-23", LabExp3: "2026-12-23", LabExp4: "2026-12-23", LabExp5: "2026-12-23" };
+export const SAMPLE_DAYS = { LabExp1: "2026-12-16", LabExp2: "2026-12-23", LabExp3: "2026-12-23", LabExp4: "2026-12-23", LabExp5: "2026-12-23",
+  LabExp6: "2026-12-24", LabExp7: "2026-12-24", LabExp8: "2026-12-24", LabExp9: "2026-12-24", LabExp10: "2026-12-24" };

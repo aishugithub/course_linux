@@ -19,12 +19,13 @@ export function Term({ cmd, reply, prompt = "you@cloudshell:~$" }) {
   const [copied, setCopied] = useState(false);
   const copy = () => { navigator.clipboard?.writeText(cmd).then(() => { setCopied(true); setTimeout(() => setCopied(false), 1400); }).catch(() => {}); };
   return (
-    <div style={{ background: T.termBg, color: T.termText, borderRadius: 10, padding: "10px 14px", fontFamily: CODE_FONT, fontSize: 14, lineHeight: 1.7, position: "relative", margin: "8px 0", overflowX: "auto" }}>
-      <div style={{ whiteSpace: "pre", paddingRight: 70 }}><span style={{ color: "#7EE2A8" }}>{prompt}</span> {cmd}</div>
-      {reply && <div style={{ whiteSpace: "pre-wrap", color: "#B8C2D3" }}>{reply}</div>}
-      <button onClick={copy} style={{ position: "absolute", top: 8, right: 8, background: "rgba(255,255,255,.12)", color: "#fff", border: "1px solid rgba(255,255,255,.25)", borderRadius: 6, fontSize: 11.5, padding: "3px 9px", cursor: "pointer", fontFamily: "inherit" }}>
+    <div style={{ background: T.termBg, color: T.termText, borderRadius: 10, padding: "10px 14px", fontFamily: CODE_FONT, fontSize: 14, lineHeight: 1.7, margin: "8px 0" }}>
+      {/* The button floats, so a long command goes under it instead of behind it, and wraps on a phone. */}
+      <button onClick={copy} style={{ float: "right", margin: "0 -6px 4px 12px", background: "rgba(255,255,255,.12)", color: "#fff", border: "1px solid rgba(255,255,255,.25)", borderRadius: 6, fontSize: 11.5, padding: "3px 9px", cursor: "pointer", fontFamily: "inherit" }}>
         {copied ? "Copied" : "Copy"}
       </button>
+      <div style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}><span style={{ color: "#7EE2A8" }}>{prompt}</span> {cmd}</div>
+      {reply && <div style={{ whiteSpace: "pre-wrap", color: "#B8C2D3" }}>{reply}</div>}
     </div>
   );
 }
@@ -49,6 +50,18 @@ export function DemoNote({ children }) {
   return (
     <div style={{ border: `1.5px dashed ${T.amber}`, background: tint(T.amber, "12"), borderRadius: 10, padding: "10px 14px", fontSize: 13.5, lineHeight: 1.6, color: T.slate, margin: "0 0 16px", maxWidth: "86ch" }}>
       <strong style={{ fontFamily: MONO, fontSize: 10.5, letterSpacing: 1.2, color: T.bronze }}>FOR THE PROFESSOR (DEMO) · </strong>{children}
+    </div>
+  );
+}
+
+// "Handed in" / "not sent yet", with a way to try again (real site only).
+export function SendLine({ send, onRetry }) {
+  if (!send) return null;
+  const c = send.state === "sent" ? T.green : send.state === "failed" ? T.red : T.slate;
+  return (
+    <div role="status" data-send={send.state} style={{ color: c, fontSize: 14, fontWeight: 600, margin: "10px 0", lineHeight: 1.6 }}>
+      {send.state === "sent" ? "✓ " : send.state === "failed" ? "⚠ " : ""}{send.text}
+      {send.state === "failed" && !send.final && onRetry && <Button kind="ghost" onClick={onRetry} style={{ marginLeft: 10, padding: "4px 12px" }}>Try again</Button>}
     </div>
   );
 }

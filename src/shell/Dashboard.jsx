@@ -5,7 +5,9 @@ const labUnitDone = (unitId, done) => done.has(unitId);
 import MANIFEST from 'virtual:foothold-manifest';   // programs to write, per unit (built by vite.config.js)
 import { TeacherStrip } from './Teachers.jsx';
 import ChangePassword from './ChangePassword.jsx';
-import { moduleVisible, unitVisible, useVisibility } from './visibility.js';
+import { moduleVisible, unitVisible, moduleOffForStudents, unitOffForStudents, useVisibility } from './visibility.js';
+import { isTeacher } from './role.js';
+import { OffTag } from './TeacherBanner.jsx';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Foothold Dashboard — ACCORDION EDITION, DARK BRAND
@@ -347,6 +349,7 @@ export default function Dashboard({ student, completedUnits, onSelectUnit, onReq
                         {moduleLabel(mod)}
                       </span>
                       <span style={{ color: D.ink, fontSize: 15.5, fontWeight: 700 }}>{mod.moduleTitle}</span>
+                      {isTeacher() && moduleOffForStudents(mod) && <OffTag />}
                       {isNextModule && !modComplete && (
                         <span style={{ color: D.amberSoft, fontFamily: MONO, fontSize: 10, border: `1px solid ${D.amber}`, background: FIRE_BG, borderRadius: 999, padding: '2px 8px' }}>
                           CONTINUE HERE
@@ -392,6 +395,7 @@ export default function Dashboard({ student, completedUnits, onSelectUnit, onReq
                                 <span style={{ color: kind.fire ? D.bronze : mod.labRecord ? D.blue : D.inkMuted, fontFamily: MONO, fontSize: 10.5 }}>
                                   {kind.chip}
                                 </span>
+                                {isTeacher() && !moduleOffForStudents(mod) && unitOffForStudents(unit.unitId) && <OffTag />}
                                 {isNext && (
                                   <span style={{ color: '#111A2E', background: D.amber, fontFamily: MONO, fontSize: 10, fontWeight: 700, borderRadius: 999, padding: '2px 8px' }}>
                                     START HERE →

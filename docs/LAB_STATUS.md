@@ -1,7 +1,9 @@
 # Foothold Linux lab: status
 
-Updated 2026-12-23. **Experiment 1: look approved by the professor (2026-12-17). Experiment 2: approved
-(2026-12-23). Experiments 3, 4 and 5: built, waiting for her review.** Experiments 6-10 follow, in small batches. No backend yet (demo mode).
+Updated 2026-12-24. **Experiment 1: look approved by the professor (2026-12-17). Experiment 2: approved
+(2026-12-23). Experiments 3, 4 and 5: built, waiting for her review. Experiments 6 to 10: built 2026-12-24, waiting for her
+review** (she asked for them on 2026-12-24 without waiting for the review of 3 to 5). The backend and the teacher account are built but not set up on
+Google yet (see their own section); until then the site runs in demo mode.
 GitHub: `aishugithub/course_linux` (public). Every push to `main` builds and publishes the site through
 `.github/workflows/deploy.yml` to https://aishugithub.github.io/course_linux/.
 
@@ -15,8 +17,8 @@ GitHub: `aishugithub/course_linux` (public). Every push to `main` builds and pub
 - `LabExp1` page (`src/lab/LinuxLabPage.jsx`), four tabs:
   1. **Record your session**: `mkdir -p ~/records` (once), `script ~/records/exp01.txt`, the slim manual's
      programs, `exit`, download, upload; `script -a` after a disconnect.
-  2. **Command test**: 6 questions (Claude-drafted), paste/drop blocked and logged, first submission marked,
-     practice afterwards; unknown answers go to the teacher, whose verdict is reused for everyone.
+  2. **Command test**: 6 questions (Claude-drafted, private: see the backend section), paste/drop blocked and logged, first
+     submission marked by Google, practice afterwards; unknown answers go to the teacher, whose verdict is reused for everyone.
   3. **Upload today's log**: file or drag-and-drop (2 MB cap); demo sample logs; report with Cloud Shell user,
      date/time, programs done, per-command output, retries, typing fixes, pasted lines, Ctrl+C lines, warnings
      (lab day, user mismatch, not Cloud Shell, log not closed).
@@ -28,8 +30,7 @@ GitHub: `aishugithub/course_linux` (public). Every push to `main` builds and pub
   Matching: same command and option set; numbers and echo text may be the student's own; `\*` vs bare `*`
   told apart; errors detected from the output.
 
-- `LabExp2` (2026-12-23), same page: 31 commands in 4 programs, 6 Claude-drafted questions (mkdir, cd .., >>, cp,
-  mv as rename, head), 3 sample logs (all done; > typed for >>; own folder and file names).
+- `LabExp2` (2026-12-23), same page: 31 commands in 4 programs, 6 Claude-drafted questions, 3 sample logs (all done; > typed for >>; own folder and file names).
 - Page and checker made reusable (2026-12-23): `expRules.js` (per-experiment notes), `runmatch.js` (matching):
   - **own file names**: each stands for one manual name all through the log; the same file reached from another
     folder counts; `mkdir a b c` typed as three commands counts; `a && b` is read as two commands; a folder that
@@ -50,15 +51,30 @@ GitHub: `aishugithub/course_linux` (public). Every push to `main` builds and pub
   - Exp 5: prompts with `(base)` are read; `source .../activate` once is enough for the later programs; `-q`, `-y` and
     `> install.log` may be left out; an installer that says the folder already exists counts.
   - Typing fixes are counted on command lines only (progress bars also send backspaces).
+- `LabExp6` to `LabExp10` (2026-12-24): 6 Claude-drafted questions and 3 sample logs each. All their programs are scripts:
+  - A question may ask for one line or one word of a script.
+    `[ ]`, `[[ ]]`, `(( ))` and `test` are all accepted, with or without `; then` / `; do`, quotes around `$name` too.
+  - Sums are read without their spaces and inner `$`: `$((a + b))` = `$(( $a+$b ))`. In a test the place of `-gt` matters.
+    A quoted `*` or `?` is not a wildcard.
+  - The page tells the student how many times to run a script with several answers (if, case, file tests), and to keep
+    the manual's wording: the checker knows a script by what it prints.
 - Java wording replaced in Certificate, Teachers and Admin.gs. **Open: the credit line in `LICENSE.md`** still says
   "Foothold Java course by Aishwarya S." (the professor gives the wording). `Dashboard.jsx` keeps a Java hint for
   a lesson 1.6 this course does not have, so it is never shown.
+
+## Tested (2026-12-24), Experiments 6-10
+
+- Fifteen logs recorded with `make_sample_logs.sh` (a Linux container, not WSL; bash and `script` as before): missing quote,
+  `./hello.sh` before chmod, division by 0, `[$x`, an endless loop stopped with Ctrl+C, a function called before it was
+  made, a missing `}`, a wrong file name after `<`, own script names in a 60-column window.
+- `test_logcheck.mjs` passes on them; the command-test cases: 362 cases. `npx vite build` clean.
+- All five pages clicked through at desktop and phone width: every tab, all fifteen samples, one command test each, marks.
 
 ## Tested (2026-12-23), Experiments 3-5
 
 - Nine logs recorded in WSL: vi, vim, nano, Emacs 30.2 (unpacked in /tmp for the recording, not installed) and man
   really opened; Miniforge, Bioconda and SeqKit really downloaded and installed by three throwaway users.
-- `test_logcheck.mjs` passes on them; `test_cmdtest.mjs`: 187 cases. `npx vite build` clean.
+- `test_logcheck.mjs` passes on them; the command-test cases: 187 cases. `npx vite build` clean.
 - Clicked through in the preview pane: all nine samples, one command test with a teacher decision (Exp 4), marks,
   and the log and marks pages of Experiments 1-5 at phone width (two pages were too wide: fixed).
 - The signed download links wget prints are cut out of the sample logs (`drive_session.py`).
@@ -71,7 +87,7 @@ GitHub: `aishugithub/course_linux` (public). Every push to `main` builds and pub
   branches), all recorded in WSL. This found and fixed a replay bug: a command that exactly filled the window's
   width was joined to the next line.
 - `test_logcheck.mjs` also runs every program of all 10 experiments against the manual's own commands and
-  output wording. `test_cmdtest.mjs`: 87 cases, plus every question's own answer and known wrong forms.
+  output wording. the command-test cases: 87 cases, plus every question's own answer and known wrong forms.
 - `npx vite build` clean; Experiment 2 clicked through in the preview pane (test, two sample logs, marks).
 
 ## Tested (2026-12-16)
@@ -80,7 +96,7 @@ GitHub: `aishugithub/course_linux` (public). Every push to `main` builds and pub
   a pty (`tools/logs/drive_session.py`): Backspace typos, Tab completion, Up-arrow recall, Left-arrow mid-line
   fix, bracketed paste, Ctrl+C, `clear`, 60-column window with wrapped lines, project in the prompt.
   `node tools/logs/test_logcheck.mjs`: all pass (also `script -a` two-part file, lab-day warning, replay edge cases).
-- `node tools/logs/test_cmdtest.mjs`: 41 answer cases + teacher-verdict reuse pass.
+- The command-test cases: 41 answer cases + teacher-verdict reuse pass.
 - `npx vite build` clean. Clicked through in the preview pane: test marking, paste block, sample log report,
   marks, teacher accept → re-mark.
 
@@ -98,20 +114,63 @@ GitHub: `aishugithub/course_linux` (public). Every push to `main` builds and pub
 - Marks per experiment (draft: test 5 + log 5) and how they roll into Component 1 (8 per CO, 40).
 - Sign-off (suggested: a weekly class sheet per experiment that she signs).
 - Whether the mini-project / model exam count.
-- One marked attempt + unlimited practice for the test: OK?
+- One marked attempt, then practice (at most 20 checks an hour): OK?
+- Experiments 6-10: the 30 questions and their accepted / wrong answers.
 - Experiments 3-5: the 18 questions, and the rules above (in particular: nano not counted for vi or Emacs).
 - "differs" for scripts whose wording the student changed: matters from Experiment 6 on.
 - The credit line in `LICENSE.md`.
-- The 6 Exp 1 questions and their accepted / wrong answers (`src/lab/cmdtest.js`).
+- The 6 Exp 1 questions and their accepted / wrong answers (all questions: her private `LabAnswers.gs`).
 
 ## Next
 
-0. **Teacher account** (professor, 2026-12-17): copy from Foothold Java after it is built there (see
-   CLAUDE.md). With it, the demo-only teacher panel becomes her real panel.
-1. The backend: upload the log file to her Drive (a log can exceed a Sheet cell),
-   store test answers + log summary in LabEvents / a LabMarks tab, verdict list in the Sheet, roster with each
-   student's Cloud Shell user name, lab day per experiment per class in the admin console.
-2. Experiments 6–10, after her approval of 3–5. Exp 6 and 7 have test recordings in `tools/logs/fixtures` only;
-   their samples for the page still have to be recorded (`make_sample_logs.sh` sends them to fixtures now).
+1. The professor sets up the Sheet, the Apps Script and the site variable (steps in the backend section).
+2. Her review of Experiments 3-10; a rule she changes in 3-5 is carried into 6-10.
 3. Known limits: a log is a text file and can be edited by hand; the checker shows what it sees (user, date,
    timing) but cannot prove it. Pasted-line detection depends on bash's highlight.
+
+## Backend and teacher account (built 2026-12-24, not deployed: the professor sets up the Google side)
+
+Until `FOOTHOLD_GAS_URL` is set the site stays the demo, unchanged. Once it is set, the demo ends: every experiment is
+off until she switches it on in the admin console, and only signed-in students see it.
+
+- **Teacher account** (copied from Foothold Java): `src/shell/role.js`, `TeacherBanner.jsx`; Students tab column `Role`, set only
+  from the Sheet's Foothold menu. A teacher account sees every experiment (tag "Off for students"), the command tests' answers (sent by the server),
+  may paste, and need not upload a log. Its own work is not stored and is left out of the lists. Every teacher-only action
+  (`labTeacher`, `labVerdict`) reads the role from the Sheet on each request (`withTeacher_`, Code.gs).
+- **`LabRecords.gs`** (new): tabs `LabTests` (first submission only), `LabLogs`, `LabVerdicts` (a history, the newest row
+  counts), `LabDays`; made on first use, never cleared. Log files go to her Drive, "Foothold Linux lab logs" / class /
+  experiment, private to her. Server checks: sign-in, on a class roster, 2 MB, made by `script`, 10 uploads per student,
+  experiment and day. Students get only their own records and no Drive link.
+- **Site:** `src/lab/labRecords.js`; `TeacherPanel.jsx` on the marks page (waiting answers of all students, decisions, class list,
+  "Check again here" on a stored log). Work that could not be sent stays on the device and is sent at the next visit. On the real
+  site the device key carries the login, so a shared lab computer never shows the last student's work.
+- **Roster:** column "Cloud Shell user", filled in from the first log; another name later, or a name two students share, is flagged,
+  not refused. **Admin console:** view "Lab days", per experiment and class. **Lab dashboard:** rebuilt for tests, logs, DRAFT marks.
+- **Command tests are private and marked by Google (professor, 2026-12-24).** The repo has only the marking logic; the questions,
+  accepted forms, reason lines and model answers are in `LabAnswers.gs`, outside the repo. What the browser gets: a signed-in
+  student on a roster, the question texts of an experiment that is switched on for their class; after handing in, right / not
+  right / waiting with the reason line; never the accepted forms or the model answer. `labSaveTest` ignores any marking the browser
+  sends. `labPractice` (after the marked try only, 20 an hour per experiment, nothing stored). Teacher accounts get the full key.
+  Marks are worked out from the stored answers each time, so a corrected key re-marks everybody. Without `LabAnswers.gs` the
+  teacher page, `setupLab` and the dashboard say so, and a test handed in is kept and marked later.
+- Demo: two made-up example questions only (`demoTest.js`).
+- **Still public:** older commits of this repo contain the first version of the questions for Experiments 1 to 5 (`cmdtest.js`).
+- `LAB_DRAFT_MARKS` (LabDashboard.gs) and `DRAFT_MARKS` (labStore.js) must be changed together.
+
+**Setting it up (professor):** (1) a new Google Sheet, Extensions → Apps Script; script files named Code, Passwords, Roster, Admin,
+LabRecords, LabDashboard, CmdMark, Menu, each pasted from the `.gs` file of that name, and LabAnswers from her private folder. (2) Run `setupSheets` once, then `setupLab` once,
+and allow the permissions (Drive, mail, this Sheet, an outside service for the weekly signal). (3) Deploy → New deployment →
+Web app, Execute as Me, access Anyone; copy the address ending in `/exec`. (4) GitHub, course_linux → Settings → Secrets and
+variables → Actions → Variables: `FOOTHOLD_GAS_URL` = that address; run the deploy workflow. (5) Reload the Sheet: Foothold → Make a
+teacher account; make the roster tabs; Admin console: paste the site's address, switch experiments on, set lab days.
+
+**Tests:** `node tools/test-lab-records.cjs` (91 checks: the .gs files on a stand-in Sheet and Drive), `node tools/test-passwords.cjs`.
+By hand: `node tools/stand-in-backend.cjs`, then (add `LAB_ANSWERS=<private LabAnswers.gs>` for the real questions) `VITE_FH_GAS_URL=http://localhost:8787 npx vite` (made-up people, listed in the file).
+Clicked through 2026-12-24 as student, teacher and demo, with the admin console and dashboard. **Not tried on real Google.**
+
+**Known limits and open points**
+- The log is checked in the student's browser; the server stores the file, and she can check it again on her panel. The test is marked by the server.
+- A reason line can hint at the right command, and a student who has finished could tell another the questions.
+- A roster row matches the part of a login before the @ (as in Java), so someone could register as `<roll no>@another-domain`.
+  Restricting registration to the college's domain is her decision.
+- Her decisions still needed: marks per experiment and the roll-up into Component 1, sign-off, mini-project / model exam.
